@@ -20,8 +20,15 @@ When transcribing and processing page images from `page_images/`, produce a stru
 
 * Maintain clean Devanagari output with clear spacing between split words.
 
-* Keep the periphrastic perfect (आम्-प्रत्यय + अनुप्रयुक्त लिट् of अस् / कृ / भू) as **one word**. Do not split off the auxiliary. Hyphenate only an upasarga or compound member before it:
-  * `नियोजयामास` → `नि-योजयामास` (not `नि-योजयाम् आस`)
+* **Do not split upasargas.** Keep an upasarga (प्र, परा, अप, सम्, अनु, अव, निस्/निर्, दुस्/दुर्, वि, आ, नि, अधि, अपि, अति, सु, उत्, अभि, प्रति, परि, उप) joined to what follows, with its sandhi applied. This also covers stacked upasargas and the gati words अन्तः and तिरः. It applies to verbs, participles and gerunds, and equally to nouns, compound members and indeclinables that begin with one:
+  * `अभ्युपेत्य` (not `अभि-उप-एत्य`), `आगतः` (not `आ-गतः`), `अतितराम्` (not `अति-तराम्`)
+  * `प्रतीच्छ`, `उद्विग्ना`, `निष्फलः`, `दुरात्मा`, `तिरोहिते`, `अन्तर्गृहे`, `प्रतिदिनम्`, `सुभद्राम्`
+  * Inside a compound, only the upasarga's own hyphen goes: `सम्-जात-मन्युः` → `संजात-मन्युः`, `स्व-अनुमत्या`, `तत्-आत्म-ज-प्रत्यर्पण-शुल्केन`.
+  * Use the source's spelling of the joined form (e.g. anusvāra in `संक्रामयामास` where Section 1 has it).
+  * The negative अ-/अन्- is not an upasarga: keep its hyphen (`अ-विच्छिन्नया`, `अन-अभिभूतः`).
+
+* Keep the periphrastic perfect (आम्-प्रत्यय + अनुप्रयुक्त लिट् of अस् / कृ / भू) as **one word**. Do not split off the auxiliary:
+  * `नियोजयामास` (not `नि-योजयाम् आस` or `नि-योजयामास`)
   * `गमयामासुः`, `चकासामासतुः`, `पलायाञ्चक्रिरे`, `जागरांबभूव` stay whole.
 
 ### Section 3: Apparatus & Verification Table (सम्पादनटिप्पण्यः)

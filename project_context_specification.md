@@ -64,6 +64,7 @@ All transcribed markdown files in `output/raw/` and `output/verified/` must adhe
 2. **`## २. पदच्छेदसहितः पाठः` (Sandhi-Split Padaccheda)**
    - Exhaustive word-by-word sandhi decomposition of Section 1.
    - Distinct separation of compound members (*samāsa-vigraha*) according to Pāṇinian grammar.
+   - Upasargas are never split off: `अभ्युपेत्य`, `आगतः`, `अतितराम्` (not `अभि-उप-एत्य`, `आ-गतः`, `अति-तराम्`). See `config/agent_rules.md`.
 
 3. **`## ३. सम्पादनटिप्पण्यः` (Apparatus & Editorial Notes)**
    - Markdown table with columns `सङ्ख्या | स्थानम् | मूलपाठः | शोधितः पाठः | प्रकारः | विवरणम्`.
