@@ -23,9 +23,16 @@ When transcribing and processing page images from `page_images/`, produce a stru
 * **Do not split upasargas.** Keep an upasarga (प्र, परा, अप, सम्, अनु, अव, निस्/निर्, दुस्/दुर्, वि, आ, नि, अधि, अपि, अति, सु, उत्, अभि, प्रति, परि, उप) joined to what follows, with its sandhi applied. This also covers stacked upasargas and the gati words अन्तः and तिरः. It applies to verbs, participles and gerunds, and equally to nouns, compound members and indeclinables that begin with one:
   * `अभ्युपेत्य` (not `अभि-उप-एत्य`), `आगतः` (not `आ-गतः`), `अतितराम्` (not `अति-तराम्`)
   * `प्रतीच्छ`, `उद्विग्ना`, `निष्फलः`, `दुरात्मा`, `तिरोहिते`, `अन्तर्गृहे`, `प्रतिदिनम्`, `सुभद्राम्`
-  * Inside a compound, only the upasarga's own hyphen goes: `सम्-जात-मन्युः` → `संजात-मन्युः`, `स्व-अनुमत्या`, `तत्-आत्म-ज-प्रत्यर्पण-शुल्केन`.
+  * Inside a compound, only the upasarga's own hyphen goes: `सम्-जात-मन्युः` → `संजात-मन्युः`, `तत्-आत्म-ज-प्रत्यर्पण-शुल्केन`.
   * Use the source's spelling of the joined form (e.g. anusvāra in `संक्रामयामास` where Section 1 has it).
-  * The negative अ-/अन्- is not an upasarga: keep its hyphen (`अ-विच्छिन्नया`, `अन-अभिभूतः`).
+
+* **Do not split the negative अ-/अन्- (नञ्).** Keep it joined to its word, with sandhi applied:
+  * `असौम्येन` (not `अ-सौम्येन`), `अविच्छिन्नया`, `अजात-शत्रुः`, `अनभिभूतः`, `अनालस्येन`, `अनादृत्य`
+  * Inside a compound: `दत्त-अभयः`, `अनुरूप-वर-अलाभेन`, `तत्-अक्षममाणाः`.
+
+* **Do not split स्व from the member that follows it.** Join it with sandhi applied:
+  * `स्वभार्यायाम्` (not `स्व-भार्यायाम्`), `स्वहस्त-गताम्`, `स्वोदरम्`, `स्वानुमत्या`, `स्वावासम्`, `स्वच्छन्देन`
+  * Inside a compound: `उदात्त-स्वभावः`, `पर-स्वभूताम्`, `स्वस्वशिक्षा-पाटवम्`.
 
 * Keep the periphrastic perfect (आम्-प्रत्यय + अनुप्रयुक्त लिट् of अस् / कृ / भू) as **one word**. Do not split off the auxiliary:
   * `नियोजयामास` (not `नि-योजयाम् आस` or `नि-योजयामास`)
