@@ -1,25 +1,30 @@
 # Ādiparva: Bhārata Saṅgraha with class notes
 
-**Status:** draft, 2026-11-30. Initial table of contents added.
+**Status:** draft, 2026-11-30. Opening pages listed; main text structure outlined.
 
 ## Decisions so far
 
 1. **Scope:** only Ādiparva (book pages 1–18, PDF pages 15–32).
-2. **Table of contents:** the book's own, to be supplied. It is not divided by the story episodes in `book/outline.md`.
+2. **Structure:** opening pages first (homage, foreword, notes from the reviewer and the class coordinator), then the main text. The main text is not divided by the story episodes in `book/outline.md`.
 3. **Language:** the notes are in Sanskrit and English, each where it suits.
 4. **Translation:** none.
 5. **Title and credits:** to be decided later.
 
-## Table of contents
+## Book structure
+
+### Opening pages
 
 1. श्रीगुरुवन्दनम्
 2. चित्रम्
 3. प्रास्ताविकं किञ्चित्
 4. संशोधिका भणितिः
 5. वर्गसंयोजकात्
-6. *आदिपर्व: the text and class notes. Entries to be supplied.*
 
-## Sections
+### Main text: आदिपर्व
+
+Lakshmana Suri's text, each passage followed by its पदच्छेद, with the class notes placed alongside the passages they discuss. The passage divisions and the book's table of contents are to be decided.
+
+## Opening pages: text
 
 ### १. श्रीगुरुवन्दनम्
 
