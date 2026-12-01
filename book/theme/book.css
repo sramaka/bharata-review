@@ -15,8 +15,11 @@
   --text-face: "Tiro Devanagari Sanskrit", "Noto Serif Devanagari", serif;  /* the source text and verses */
   --notes-face: "Noto Serif Devanagari", "Tiro Devanagari Sanskrit", "Noto Serif Tamil", serif; /* padaccheda, notes, prose */
   --gloss-face: "Noto Serif", Georgia, serif;  /* English glosses in the notes, in italic */
+  /* the source text (मूलपाठः): Kokila Bold, a Windows font (Microsoft, by Modular Infotech) found by the
+     Windows Chrome that prints the PDF and embedded in it; elsewhere it falls back to Tiro */
+  --mula-face: "Kokila", "Tiro Devanagari Sanskrit", "Noto Serif Devanagari", serif;
 
-  --mula-size: 13pt;
+  --mula-size: 16pt;  /* Kokila is small on its body: 16pt matches the height of Tiro at 13pt */
   --pada-size: 11pt;
   --notes-size: 10.5pt;
   --prose-size: 11.5pt;
@@ -108,7 +111,7 @@ body { margin: 0; font-family: var(--notes-face); font-size: var(--prose-size); 
 .label { margin: 0 0 1.2mm; break-inside: avoid; font-size: 8pt; font-weight: 600; letter-spacing: 0.06em; color: var(--muted); break-after: avoid; }
 .passage-no { display: inline-block; margin-left: 1.5mm; padding: 0 1.4mm; border: 0.6pt solid var(--rule); border-radius: 1mm; font-weight: 400; color: var(--accent); }
 
-.mula { font-family: var(--text-face); font-size: var(--mula-size); line-height: 1.8; text-align: left; margin-bottom: 3.5mm; }
+.mula { font-family: var(--mula-face); font-weight: 700; font-size: var(--mula-size); line-height: 1.5; text-align: left; margin-bottom: 3.5mm; }
 .passage.verse .mula, .passage.verse .pada-text { display: flex; flex-direction: column; align-items: center; text-align: center; }
 
 .pada { background: var(--band); padding: 2.5mm 4mm 3mm; margin-bottom: 4.5mm; border-radius: 1mm;
