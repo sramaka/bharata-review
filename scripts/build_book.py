@@ -176,6 +176,8 @@ def section_prose(cfg, path):
     sign_html = ('<div class="signature">' + "".join(f"<span>{s}</span>" for s in sign) + "</div>") if sign else ""
     body_html = markdown_html(body, os.path.dirname(path))
     cls = "front prose placeholder" if is_placeholder(re.sub(r"<!--.*?-->", "", body, flags=re.S)) else "front prose"
+    if f.get("class"):
+        cls += " " + f["class"]
     return (f'<section class="{cls}"><header class="front-header"><h1 class="front-title">{esc(f.get("title"))}</h1>'
             + (f'<p class="front-subtitle">{esc(f.get("subtitle"))}</p>' if f.get("subtitle") else "")
             + f'</header><div class="prose-body">{body_html}</div>{sign_html}</section>')

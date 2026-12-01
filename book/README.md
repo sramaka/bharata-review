@@ -19,12 +19,22 @@ python3 scripts/build_book.py --docx   # also → book/build/adiparva_book.docx 
 
 Open the HTML in Chrome and use Print › Save as PDF. Page size, margins and page numbers come from the theme. The build folder is not committed.
 
+## PDF for review
+
+```bash
+python3 scripts/make_pdf.py book                    # rebuild from the latest content → book/build/adiparva_book_<date>.pdf
+python3 scripts/make_pdf.py md path/to/file.md      # any Markdown file → PDF beside it
+```
+
+The script prints with headless Chrome, Chromium or Edge. It finds one on Linux or, under WSL, on Windows, and `CHROME=/path/to/browser` picks one explicitly. Fonts come from Google Fonts, so it needs internet access. The book PDF includes the class notes, which are kept local.
+
 ## Content
 
 - `content/cover.md`: the cover's lines as `key: value` fields.
 - `content/front/`: the opening pages, in the order `book.json` lists them:
   - `01-gurvandanam.md`: the vandanas, one half-verse per line, a `## heading` above each.
   - `02-portrait.md`: the frontispiece picture and its caption.
+  - `02a-krtayah.md`: the author's works, by kind. A `class:` field in a prose page's front matter adds a layout from the theme (here `works`).
   - `03-foreword.md`, `04-reviewer.md`, `05-coordinator.md`: a title, signature fields (`author`, `place`, `date`) and the text in Markdown. Each holds a bracketed placeholder until its text is written.
   - `06-prakkathanam.md`: the introduction from the class notes.
 - `content/main/passages.json`: the passages of the Ādiparva. Each passage lists the sentences it covers, its notes file, and optionally a heading and a `verse` layout. Run `python3 scripts/build_book.py --sentences` to see the sentence numbers. The build warns if a passage's first sentence no longer matches its `starts` text, or if a sentence is in no passage.

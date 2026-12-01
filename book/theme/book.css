@@ -75,6 +75,15 @@ body { margin: 0; font-family: var(--notes-face); font-size: var(--prose-size); 
 .portrait .caption { font-family: var(--text-face); font-size: 15pt; color: var(--accent); }
 .portrait .caption-en { font-size: 9.5pt; color: var(--muted); }
 
+/* the list of the author's works: a heading per kind of work, names in two columns */
+.works .front-header { margin: 0 0 3mm; }
+.works p { margin: 0; }
+.works .prose-body { text-align: left; font-family: var(--text-face); }
+.works h2 { margin: 2.5mm 0 0.5mm; font-weight: 400; font-size: 12pt; text-align: center; }
+.works ul { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 8mm; font-size: 11pt; line-height: 1.45; }
+.works li { break-inside: avoid; }
+.works .works-note { margin-top: 4mm; font-family: var(--notes-face); font-size: 9pt; color: var(--muted); }
+
 /* ---------- main text ---------- */
 .main { break-before: page; }
 .parva-opening { text-align: center; font-family: var(--text-face); margin-bottom: 6mm; }
