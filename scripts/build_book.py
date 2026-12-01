@@ -255,6 +255,9 @@ def build(cfg, docx=False):
             continue
         fn = SECTIONS[s["type"]]
         path = os.path.join(BOOK, s["source"]) if s.get("source") else None
+        if path and not os.path.exists(path):
+            print(f"warning: {s['source']} not found; section left out", file=sys.stderr)
+            continue
         parts.append(fn(cfg, path, state) if s["type"] in ("main", "misprints") else fn(cfg, path))
     css = open(os.path.join(BOOK, cfg["theme"]), encoding="utf-8").read()
     page = (f'<!doctype html><html lang="{esc(cfg.get("language", "sa"))}"><head><meta charset="utf-8">'
