@@ -1,0 +1,108 @@
+/* Theme for the Ādiparva book: page size, fonts, colours and layout.
+   Change the tokens first; everything below is built from them. */
+@import url("https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Sanskrit&family=Noto+Serif+Devanagari:wght@400;600;700&display=swap");
+
+:root {
+  --ink: #1b1713;           /* body text */
+  --muted: #6a5b52;         /* labels, captions, page numbers */
+  --accent: #7a1f1f;        /* headings, headwords, sūtra references */
+  --band: #f6f0ea;          /* behind the padaccheda */
+  --rule: #d9cbbb;
+  --cover-ground: #5e1616;
+  --cover-ink: #f3e6cf;
+  --cover-gold: #d9a84e;
+
+  --text-face: "Tiro Devanagari Sanskrit", "Noto Serif Devanagari", serif;  /* the source text and verses */
+  --notes-face: "Noto Serif Devanagari", "Tiro Devanagari Sanskrit", serif; /* padaccheda, notes, prose */
+
+  --mula-size: 13pt;
+  --pada-size: 11pt;
+  --notes-size: 10.5pt;
+  --prose-size: 11.5pt;
+}
+
+/* A5 pages. Page numbers in Devanagari digits on the main text; none on the cover and opening pages. */
+@page { size: A5; margin: 17mm 15mm 18mm; @bottom-center { content: counter(page, devanagari); font: 9pt var(--notes-face); color: #6a5b52; } }
+@page cover { margin: 0; @bottom-center { content: none; } }
+@page front { @bottom-center { content: none; } }
+
+html { color: var(--ink); background: #fff; }
+body { margin: 0; font-family: var(--notes-face); font-size: var(--prose-size); line-height: 1.6; }
+@media screen { body { max-width: 148mm; margin: 0 auto; padding: 12mm 15mm; } }
+
+/* ---------- cover ---------- */
+.cover { page: cover; break-after: page; height: 210mm; background: var(--cover-ground); color: var(--cover-ink);
+  padding: 7mm; box-sizing: border-box; font-family: var(--text-face); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+@media screen { .cover { margin: 0 -15mm 12mm; } }
+.cover-frame { height: 100%; box-sizing: border-box; border: 2px solid var(--cover-gold); outline: 1px solid var(--cover-gold);
+  outline-offset: -6px; display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+  text-align: center; padding: 14mm 10mm 9mm; }
+.cover p { margin: 0; }
+.cover-head, .cover-main, .cover-foot { display: flex; flex-direction: column; align-items: center; gap: 2.5mm; }
+.cover-invocation { color: var(--cover-gold); font-size: 16pt; }
+.cover-author { font-size: 12.5pt; }
+.cover-title { margin: 0; font-weight: 400; font-size: 46pt; line-height: 1.2; color: var(--cover-gold); }
+.cover-part { font-size: 24pt; }
+.cover-subtitle { font-size: 13pt; }
+.cover-subtitle-en { font-family: var(--notes-face); font-size: 9.5pt; letter-spacing: 0.04em; color: #e2cfa8; }
+.cover-logo { width: 25mm; height: 25mm; object-fit: contain; background: #fbf6ee; border-radius: 50%; padding: 1.5mm; }
+.cover-publisher { font-size: 11pt; }
+.cover-note { font-family: var(--notes-face); font-size: 9pt; color: #e2cfa8; }
+
+/* ---------- opening pages ---------- */
+.front { page: front; break-before: page; }
+.front-header { text-align: center; margin: 14mm 0 9mm; }
+.front-title { margin: 0; font-family: var(--text-face); font-weight: 400; font-size: 22pt; color: var(--accent); text-align: center; text-wrap: balance; }
+.front-subtitle { margin: 1mm 0 0; font-size: 9pt; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.front-title::after { content: ""; display: block; width: 16mm; height: 1px; background: var(--accent); margin: 3mm auto 0; }
+.front-header .front-title::after { display: none; }
+.front-header::after { content: ""; display: block; width: 16mm; height: 1px; background: var(--accent); margin: 3mm auto 0; }
+.prose-body { text-align: justify; text-wrap: pretty; }
+.prose-body h2, .prose-body h3 { color: var(--accent); font-size: 1.05em; }
+.signature { display: flex; flex-direction: column; align-items: flex-end; margin-top: 12mm; gap: 0.5mm; }
+.signature span + span { font-size: 0.85em; color: var(--muted); }
+
+.verses { font-family: var(--text-face); }
+.verses .front-title { margin: 10mm 0 8mm; }
+.verse-heading { font-weight: 400; font-size: 13.5pt; color: var(--accent); text-align: center; margin: 7mm 0 2mm; }
+.verse { display: flex; flex-direction: column; font-size: 12pt; line-height: 1.75; }
+.verse-line.even { padding-left: 8mm; }
+
+.portrait { display: flex; align-items: center; justify-content: center; min-height: 170mm; }
+.portrait figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 5mm; }
+.portrait img { width: 80mm; padding: 2mm; border: 1px solid var(--rule); }
+.portrait figcaption { display: flex; flex-direction: column; align-items: center; gap: 1mm; text-align: center; }
+.portrait .caption { font-family: var(--text-face); font-size: 15pt; color: var(--accent); }
+.portrait .caption-en { font-size: 9.5pt; color: var(--muted); }
+
+/* ---------- main text ---------- */
+.main { break-before: page; }
+.parva-opening { text-align: center; font-family: var(--text-face); margin-bottom: 6mm; }
+.parva-line { margin: 0; font-size: 12pt; }
+.parva-title { margin: 2mm 0 0; font-weight: 400; font-size: 26pt; color: var(--accent); }
+.parva-closing { text-align: center; font-family: var(--text-face); font-size: 13pt; margin-top: 8mm; }
+
+.passage { margin-bottom: 8mm; }
+.passage + .passage { border-top: 1px solid var(--rule); padding-top: 5mm; }
+.passage-heading { margin: 0 0 2mm; font-size: 10pt; font-weight: 600; letter-spacing: 0.03em; color: var(--accent); }
+.label { margin: 0 0 1mm; font-size: 8.5pt; font-weight: 600; letter-spacing: 0.05em; color: var(--accent); break-after: avoid; }
+.mula { font-family: var(--text-face); font-size: var(--mula-size); line-height: 1.75; text-align: justify; margin-bottom: 3mm; }
+.passage.verse .mula, .passage.verse .pada-text { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.pada { background: var(--band); padding: 2.5mm 4mm; margin-bottom: 4mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.pada-text { font-size: var(--pada-size); line-height: 1.65; }
+.notes { font-size: var(--notes-size); line-height: 1.55; }
+.notes p { margin: 0 0 1.6mm; }
+.notes strong { color: var(--accent); font-weight: 600; }
+.notes img { display: block; max-width: 60mm; margin: 2mm 0; }
+.notes ol, .notes ul { margin: 0 0 2mm; padding-left: 6mm; }
+.notes-placeholder, .placeholder .prose-body { color: var(--muted); }
+sup.misprint a { color: var(--accent); text-decoration: none; font-size: 0.7em; }
+
+/* ---------- back matter ---------- */
+.back { break-before: page; }
+.misprints ol { list-style: none; padding: 0; }
+.misprints li { margin-bottom: 2mm; }
+.mp-n { color: var(--accent); }
+.mp-printed { font-family: var(--text-face); }
+.mp-corrected { font-family: var(--text-face); font-weight: 600; }
+.mp-where, .mp-intro { color: var(--muted); font-size: 0.9em; }

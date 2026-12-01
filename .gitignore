@@ -5,3 +5,6 @@ page_images/
 __pycache__/
 output/proofread_bundle.html
 *:Zone.Identifier
+
+# Built book (regenerate with scripts/build_book.py)
+book/build/

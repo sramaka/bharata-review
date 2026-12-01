@@ -1,0 +1,281 @@
+{
+  "_about": "The Ādiparva passages: which sentences each covers (numbers from `python3 scripts/build_book.py --sentences`), its class notes, and optional heading and layout ('verse' sets each sentence on its own line). Passages follow the class's own divisions in the notes. 'starts' is a check: the build warns if the passage's first sentence no longer begins with it.",
+  "pdf_pages": [15, 32],
+  "opening": {
+    "lines": [
+      "श्रीः",
+      "॥ श्रीलक्ष्मणसूरिविरचितः भारतसंग्रहः ॥"
+    ],
+    "heading": "आदिपर्व"
+  },
+  "closing": "॥ इत्यादिपर्व ॥",
+  "not_in_passages": [
+    1,
+    2,
+    5,
+    243,
+    244
+  ],
+  "passages": [
+    {
+      "id": "p01",
+      "sentences": [3, 4],
+      "starts": "अनुग्रहाय लोकानामवतीर्णाय",
+      "notes": "notes/p01.md",
+      "heading": "मङ्गलाचरणम्",
+      "layout": "verse"
+    },
+    {
+      "id": "p02",
+      "sentences": [6, 22],
+      "starts": "अस्ति कुरुषु",
+      "notes": "notes/p02.md"
+    },
+    {
+      "id": "p03",
+      "sentences": [23, 26],
+      "starts": "ज्येष्ठस्य जात्यन्धतया",
+      "notes": "notes/p03.md"
+    },
+    {
+      "id": "p04",
+      "sentences": [27, 35],
+      "starts": "एकदा स",
+      "notes": "notes/p04.md"
+    },
+    {
+      "id": "p05",
+      "sentences": [36, 42],
+      "starts": "तच्छ्रुत्वा राजा",
+      "notes": "notes/p05.md"
+    },
+    {
+      "id": "p06",
+      "sentences": [43, 43],
+      "starts": "पाण्डुस्तु तादृशे",
+      "notes": "notes/p06.md"
+    },
+    {
+      "id": "p07",
+      "sentences": [44, 45],
+      "starts": "स कदाचित्पौरमुखेन",
+      "notes": "notes/p07.md"
+    },
+    {
+      "id": "p08",
+      "sentences": [46, 51],
+      "starts": "उत्सङ्गगतमर्भकमुपलालयंस्तदालिङ्गनकलभाषिताद्यभिज्ञो यो",
+      "notes": "notes/p08.md"
+    },
+    {
+      "id": "p09",
+      "sentences": [52, 69],
+      "starts": "पुरा पितुर्गृहे",
+      "notes": "notes/p09.md"
+    },
+    {
+      "id": "p10",
+      "sentences": [70, 73],
+      "starts": "गान्धारी तु",
+      "notes": "notes/p10.md"
+    },
+    {
+      "id": "p11",
+      "sentences": [74, 74],
+      "starts": "अथ कदाचिद्दैवस्य",
+      "notes": "notes/p11.md"
+    },
+    {
+      "id": "p12",
+      "sentences": [75, 84],
+      "starts": "तत्रामानुषरूपांस्तानवलोक्य नागरास्तर्कयन्ति",
+      "notes": "notes/p12.md"
+    },
+    {
+      "id": "p13",
+      "sentences": [85, 88],
+      "starts": "अथ यथाकालमुपनीतेषु",
+      "notes": "notes/p13.md"
+    },
+    {
+      "id": "p14",
+      "sentences": [89, 91],
+      "starts": "वृकोदरस्तु तेषां",
+      "notes": "notes/p14.md"
+    },
+    {
+      "id": "p15",
+      "sentences": [92, 94],
+      "starts": "भीमस्तु देहस्य",
+      "notes": "notes/p15.md"
+    },
+    {
+      "id": "p16",
+      "sentences": [95, 96],
+      "starts": "अत्रान्तरे पूर्वं",
+      "notes": "notes/p16.md"
+    },
+    {
+      "id": "p17",
+      "sentences": [97, 101],
+      "starts": "अथोभये च",
+      "notes": "notes/p17.md"
+    },
+    {
+      "id": "p18",
+      "sentences": [102, 107],
+      "starts": "तस्माद्गुरोरधीयन्नर्जुनः सर्वानपि",
+      "notes": "notes/p18.md"
+    },
+    {
+      "id": "p19",
+      "sentences": [108, 113],
+      "starts": "ततः सव्यसाचीति",
+      "notes": "notes/p19.md"
+    },
+    {
+      "id": "p20",
+      "sentences": [114, 117],
+      "starts": "अथ प्राप्तेऽवसरे",
+      "notes": "notes/p20.md"
+    },
+    {
+      "id": "p21",
+      "sentences": [118, 123],
+      "starts": "सुहृद्वत्सलः सोऽपि",
+      "notes": "notes/p21.md"
+    },
+    {
+      "id": "p22",
+      "sentences": [124, 128],
+      "starts": "अनन्तरं यौवराज्याभिषिक्ते",
+      "notes": "notes/p22.md"
+    },
+    {
+      "id": "p23",
+      "sentences": [129, 134],
+      "starts": "तेन तुष्टः",
+      "notes": "notes/p23.md"
+    },
+    {
+      "id": "p24",
+      "sentences": [135, 135],
+      "starts": "युधिष्ठिरस्तु तथेत्यात्मना",
+      "notes": "notes/p24.md"
+    },
+    {
+      "id": "p25",
+      "sentences": [136, 142],
+      "starts": "मृगयाव्याजेन बाह्लीकान्",
+      "notes": "notes/p25.md"
+    },
+    {
+      "id": "p26",
+      "sentences": [143, 145],
+      "starts": "नागरास्तु तद्गृहमग्निसात्कृतं",
+      "notes": "notes/p26.md"
+    },
+    {
+      "id": "p27",
+      "sentences": [146, 149],
+      "starts": "अत्रान्तरे हिडिम्बा",
+      "notes": "notes/p27.md"
+    },
+    {
+      "id": "p28",
+      "sentences": [150, 150],
+      "starts": "ततः प्रस्थितास्ते",
+      "notes": "notes/p28.md"
+    },
+    {
+      "id": "p29",
+      "sentences": [151, 162],
+      "starts": "एकदा पूर्वरात्रेऽन्तर्गृहे",
+      "notes": "notes/p29.md"
+    },
+    {
+      "id": "p30",
+      "sentences": [163, 171],
+      "starts": "सा पुनस्तदाकर्ण्य",
+      "notes": "notes/p30.md"
+    },
+    {
+      "id": "p31",
+      "sentences": [172, 180],
+      "starts": "अथ कतिपयथेऽवसरे",
+      "notes": "notes/p31.md"
+    },
+    {
+      "id": "p32",
+      "sentences": [181, 188],
+      "starts": "संप्रति तस्याः",
+      "notes": "notes/p32.md"
+    },
+    {
+      "id": "p33",
+      "sentences": [189, 189],
+      "starts": "तदानीं धृष्टद्युम्नः",
+      "notes": "notes/p33.md"
+    },
+    {
+      "id": "p34",
+      "sentences": [190, 192],
+      "starts": "तदनु युगपदुत्थितान्बहून्वीरान्निवार्य",
+      "notes": "notes/p34.md"
+    },
+    {
+      "id": "p35",
+      "sentences": [193, 198],
+      "starts": "अथ तया",
+      "notes": "notes/p35.md"
+    },
+    {
+      "id": "p36",
+      "sentences": [199, 203],
+      "starts": "द्रुपदस्तु बहुभिर्लिङ्गैर्निश्चिततदाभिजात्यः",
+      "notes": "notes/p36.md"
+    },
+    {
+      "id": "p37",
+      "sentences": [204, 212],
+      "starts": "प्रसन्ने तु",
+      "notes": "notes/p37.md"
+    },
+    {
+      "id": "p38",
+      "sentences": [213, 214],
+      "starts": "धृतराष्ट्रस्तु श्रुतवृत्तान्तः",
+      "notes": "notes/p38.md"
+    },
+    {
+      "id": "p39",
+      "sentences": [215, 217],
+      "starts": "तेऽपि भगवता",
+      "notes": "notes/p39.md"
+    },
+    {
+      "id": "p40",
+      "sentences": [218, 222],
+      "starts": "अथैकस्य वस्तुनो",
+      "notes": "notes/p40.md"
+    },
+    {
+      "id": "p41",
+      "sentences": [223, 229],
+      "starts": "सोऽपि स्वसुरुद्वाहकालप्राप्तिमुभयोरानुरूप्यं",
+      "notes": "notes/p41.md"
+    },
+    {
+      "id": "p42",
+      "sentences": [230, 235],
+      "starts": "अथ निदाघसमये",
+      "notes": "notes/p42.md"
+    },
+    {
+      "id": "p43",
+      "sentences": [236, 242],
+      "starts": "तदनु स्वानुमत्या",
+      "notes": "notes/p43.md"
+    }
+  ]
+}

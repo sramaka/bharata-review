@@ -1,0 +1,31 @@
+{
+  "_about": "Structure of the Ādiparva book. Sections print in this order; set \"include\": false to leave one out. Paths are relative to book/. The look is in the theme file; the content is in content/.",
+  "title": "भारतसङ्ग्रहः — आदिपर्व",
+  "language": "sa",
+  "theme": "theme/book.css",
+  "output": "build/adiparva_book.html",
+  "labels": {
+    "mula": "मूलपाठः",
+    "pada": "पदच्छेदः",
+    "notes": "वर्गटिप्पण्यः",
+    "notes_placeholder": "[वर्गटिप्पण्यः योजनीयाः · class notes to be added]",
+    "misprints": "मुद्रणदोषाः",
+    "misprints_intro": "मूलपाठे शुद्धः पाठः दत्तः, † इति चिह्नितः; मूलग्रन्थे मुद्रितः पाठः अत्र दीयते। (The text gives the corrected reading, marked †; the reading printed in the original book is listed here.)"
+  },
+  "main": {
+    "show_mula_label": true,
+    "show_pada": true,
+    "show_notes": true
+  },
+  "sections": [
+    { "type": "cover", "source": "content/cover.md" },
+    { "type": "verses", "source": "content/front/01-gurvandanam.md" },
+    { "type": "portrait", "source": "content/front/02-portrait.md" },
+    { "type": "prose", "source": "content/front/03-foreword.md" },
+    { "type": "prose", "source": "content/front/04-reviewer.md" },
+    { "type": "prose", "source": "content/front/05-coordinator.md" },
+    { "type": "prose", "source": "content/front/06-prakkathanam.md" },
+    { "type": "main", "source": "content/main/passages.json" },
+    { "type": "misprints" }
+  ]
+}

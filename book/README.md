@@ -1,0 +1,37 @@
+# The Ādiparva book
+
+The book is built from three kinds of file, kept apart so each can change on its own:
+
+| What | Where | Change it to… |
+| :--- | :--- | :--- |
+| **Structure** | [book.json](book.json) | reorder sections, leave one out (`"include": false`), rename labels, hide the padaccheda or notes |
+| **Format** | [theme/book.css](theme/book.css) | change page size, margins, fonts, colours, spacing (the tokens at the top come first) |
+| **Content** | [content/](content/) | write the foreword and notes, edit the cover, change passage divisions |
+
+The text and its padaccheda are not copied into the book's files. They are read at build time from `output/verified/` (or `output/raw/` for pages not yet verified), so a correction made in the review portal reaches the book on the next build.
+
+## Build
+
+```bash
+python3 scripts/build_book.py          # → book/build/adiparva_book.html
+python3 scripts/build_book.py --docx   # also → book/build/adiparva_book.docx (for editors)
+```
+
+Open the HTML in Chrome and use Print › Save as PDF. Page size, margins and page numbers come from the theme. The build folder is not committed.
+
+## Content
+
+- `content/cover.md`: the cover's lines as `key: value` fields.
+- `content/front/`: the opening pages, in the order `book.json` lists them:
+  - `01-gurvandanam.md`: the vandanas, one half-verse per line, a `## heading` above each.
+  - `02-portrait.md`: the frontispiece picture and its caption.
+  - `03-foreword.md`, `04-reviewer.md`, `05-coordinator.md`: a title, signature fields (`author`, `place`, `date`) and the text in Markdown. Each holds a bracketed placeholder until its text is written.
+  - `06-prakkathanam.md`: the introduction from the class notes.
+- `content/main/passages.json`: the passages of the Ādiparva. Each passage lists the sentences it covers, its notes file, and optionally a heading and a `verse` layout. Run `python3 scripts/build_book.py --sentences` to see the sentence numbers. The build warns if a passage's first sentence no longer matches its `starts` text, or if a sentence is in no passage.
+- `content/main/notes/pNN.md`: the class notes for passage NN, in Markdown. Pictures go in `content/main/media/`.
+
+The notes were imported once from the class notes document with `scripts/import_class_notes.py`. The content files are now the master copy. Re-running the import overwrites them, and needs `--force`.
+
+## Adding a new kind of section
+
+Each section `type` in `book.json` (`cover`, `verses`, `portrait`, `prose`, `main`, `misprints`) is one function in `scripts/build_book.py`, listed in `SECTIONS`. A new kind of page is a new function there, plus its styles in the theme.
