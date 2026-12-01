@@ -1,5 +1,5 @@
 {
-  "_about": "The Ādiparva passages: which sentences each covers (numbers from `python3 scripts/build_book.py --sentences`), its class notes, and optional heading and layout ('verse' sets each sentence on its own line). Passages follow the class's own divisions in the notes. 'starts' is a check: the build warns if the passage's first sentence no longer begins with it.",
+  "_about": "The Ādiparva passages: which sentences each covers (numbers from `python3 scripts/build_book.py --sentences`), its class notes, and optional heading and layout ('verse' sets each sentence on its own line). Passages follow the class's own divisions in the notes; the build cuts each into units of about 320 characters of text (book.json main.split_units) and gives each unit the notes on its words. 'starts' is a check: the build warns if the passage's first sentence no longer begins with it.",
   "pdf_pages": [15, 32],
   "opening": {
     "lines": [

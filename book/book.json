@@ -15,6 +15,7 @@
   "main": {
     "show_mula_label": true,
     "number_passages": true,
+    "split_units": true,
     "show_pada": true,
     "show_notes": true
   },

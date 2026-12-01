@@ -131,6 +131,80 @@ def typeset(text):
     return MISPRINT.sub(lambda m: f'<sup class="misprint"><a href="#misprint-{m.group(1)}">†{m.group(1).translate(DEVANAGARI_DIGITS)}</a></sup>', t)
 
 
+# ---------- units: the class passages cut into short units, each with the notes on its words ----------
+
+UNIT_CHARS = 320            # a unit closes once its source text reaches this many characters
+UNIT_MARK = re.compile(r"<!--\s*unit:\s*(\d+)\s*-->")   # in a notes file: the blocks after it go with the unit holding sentence N
+DEV_WORD = re.compile(r"[\u0900-\u0963\u0970-\u097f]+")
+
+
+def units_of(a, b, src):
+    """Sentences a..b cut into runs of about UNIT_CHARS characters; a very short last run joins the one before."""
+    runs, start, size = [], a, 0
+    for i in range(a, b + 1):
+        size += len(src[i - 1])
+        if size >= UNIT_CHARS or i == b:
+            runs.append([start, i])
+            start, size = i + 1, 0
+    if len(runs) > 1 and sum(len(src[i - 1]) for i in range(runs[-1][0], runs[-1][1] + 1)) < UNIT_CHARS / 3:
+        last = runs.pop()
+        runs[-1][1] = last[1]
+    return runs
+
+
+def norm(text):
+    """Devanagari letters only, with the spellings that differ between the notes and the text made alike."""
+    t = "".join(DEV_WORD.findall(text)).replace("ऽ", "")
+    t = re.sub(r"[ङञणनम]्(?=[क-ह])", "ं", t)   # शन्तनु / शंतनु
+    return re.sub(r"म्$", "ं", t)
+
+
+def headword(block):
+    """The word a notes block explains: its first Devanagari word, if the block starts with one."""
+    text = re.sub(r"^[>\s*#_\\'‘’\"(]+", "", block)
+    m = re.match(r"[\u0900-\u0963\u0970-\u097f]+", text)
+    return m.group(0) if m else ""
+
+
+def split_notes(md, units, src, pada):
+    """Give each block of a passage's notes to the unit whose text holds its headword.
+
+    The notes follow the text, so the search goes forward from the unit of the block before. A block
+    whose headword is not found (a grammar line, a quoted verse, a list) stays with the block before.
+    A '<!-- unit: N -->' line in the notes overrides this for the blocks after it.
+    Returns the Markdown for each unit and the blocks that moved more than one unit (worth checking)."""
+    texts = [norm("".join(src[a - 1:b]) + "".join(pada[a - 1:b])) for a, b in units]
+    parts, cur, forced, report = [[] for _ in units], 0, False, []
+    for block in re.split(r"\n\s*\n", md.strip()):
+        mark = UNIT_MARK.search(block)
+        if mark:
+            n = int(mark.group(1))
+            cur = next((k for k, (a, b) in enumerate(units) if a <= n <= b), cur)
+            forced = True
+            block = UNIT_MARK.sub("", block).strip()
+            if not block:
+                continue
+        grammar = (block.lstrip().startswith("**") or "=>" in block
+                   or re.search(r"\(\s*[०-९]+\.[०-९]+", block[:80]))       # derivations and sūtras follow their gloss
+        word = "" if grammar or re.match(r"\s*(\d+\.|[-*+]\s|>|!\[)", block) else headword(block)
+        w = norm(word)
+        if len(w) >= 3 and not forced:
+            stems = [w] + ([w[:-1], w[:-2]] if len(w) >= 5 else [])
+            def find(order):
+                return next((k for stem in stems for k in order if stem in texts[k]), None)
+            ahead = range(cur, min(len(units), cur + 2) if len(w) < 5 else len(units))
+            hit = find(ahead)
+            if hit is None:
+                hit = find(range(cur - 1, -1, -1))     # a word from the unit before: the notes went back a little
+            if hit is not None:
+                if abs(hit - cur) > 1:
+                    report.append(("jumped", word, hit))
+                cur = hit
+        parts[cur].append(block)
+        forced = False
+    return ["\n\n".join(p) for p in parts], report
+
+
 # ---------- sections ----------
 
 def section_cover(cfg, path):
@@ -198,7 +272,8 @@ def section_main(cfg, path, state):
     out = ['<section class="main">', '<header class="parva-opening">']
     out += [f'<p class="parva-line">{esc(l)}</p>' for l in spec.get("opening", {}).get("lines", [])]
     out.append(f'<h1 class="parva-title">{esc(spec.get("opening", {}).get("heading", ""))}</h1></header>')
-    for n, p in enumerate(spec["passages"], 1):
+    n, placements = 0, []
+    for p in spec["passages"]:
         a, b = p["sentences"]
         if not (1 <= a <= b <= len(src)):
             sys.exit(f"Passage {p['id']}: sentences {a}–{b} are outside 1–{len(src)}.")
@@ -208,24 +283,41 @@ def section_main(cfg, path, state):
         verse = p.get("layout") == "verse"
         sep = "" if verse else " "
         wrap = (lambda s: f'<span class="verse-line">{s}</span>') if verse else (lambda s: s)
-        mula = sep.join(wrap(typeset(s)) for s in src[a - 1:b])
-        pada_html = sep.join(wrap(typeset(s)) for s in pada[a - 1:b])
+        units = [[a, b]] if verse or not opts.get("split_units", True) else units_of(a, b, src)
         notes_path = os.path.join(base, p["notes"]) if p.get("notes") else None
         notes_md = open(notes_path, encoding="utf-8").read() if notes_path and os.path.exists(notes_path) else ""
-        notes_html = style_notes(markdown_html(notes_md, os.path.dirname(notes_path))) if notes_path else ""
-        out.append(f'<section class="passage{" verse" if verse else ""}" id="{esc(p["id"])}">')
-        if p.get("heading"):
-            out.append(f'<h2 class="passage-heading">{esc(p["heading"])}</h2>')
-        if opts.get("show_mula_label", True):
-            num = f' <span class="passage-no">{str(n).translate(DEVANAGARI_DIGITS)}</span>' if opts.get("number_passages") else ""
-            out.append(f'<p class="label">{esc(labels["mula"])}{num}</p>')
-        out.append(f'<div class="mula">{mula}</div>')
-        if opts.get("show_pada", True):
-            out.append(f'<div class="pada"><p class="label">{esc(labels["pada"])}</p><div class="pada-text">{pada_html}</div></div>')
-        if opts.get("show_notes", True):
-            body = notes_html or f'<p class="notes-placeholder">{esc(labels.get("notes_placeholder", "[notes to be added]"))}</p>'
-            out.append(f'<div class="notes"><p class="label">{esc(labels["notes"])}</p>{body}</div>')
-        out.append("</section>")
+        notes_md = re.sub(r"<!--(?!\s*unit:).*?-->", "", notes_md, flags=re.S)
+        unit_notes, report = split_notes(notes_md, units, src, pada) if notes_md.strip() else ([""] * len(units), [])
+        for kind, word, k in report:
+            placements.append(f"{p['id']}  {kind:9}  {word}  → unit {n + k + 1} (sentences {units[k][0]}–{units[k][1]})")
+        for k, (ua, ub) in enumerate(units):
+            n += 1
+            uid = p["id"] if len(units) == 1 else f"{p['id']}-{k + 1}"
+            out.append(f'<section class="passage{" verse" if verse else ""}" id="{esc(uid)}">')
+            if p.get("heading") and k == 0:
+                out.append(f'<h2 class="passage-heading">{esc(p["heading"])}</h2>')
+            if opts.get("show_mula_label", True):
+                num = f' <span class="passage-no">{str(n).translate(DEVANAGARI_DIGITS)}</span>' if opts.get("number_passages") else ""
+                out.append(f'<p class="label">{esc(labels["mula"])}{num}</p>')
+            out.append(f'<div class="mula">{sep.join(wrap(typeset(s)) for s in src[ua - 1:ub])}</div>')
+            if opts.get("show_pada", True):
+                pada_html = sep.join(wrap(typeset(s)) for s in pada[ua - 1:ub])
+                out.append(f'<div class="pada"><p class="label">{esc(labels["pada"])}</p><div class="pada-text">{pada_html}</div></div>')
+            if opts.get("show_notes", True):
+                notes_html = style_notes(markdown_html(unit_notes[k], os.path.dirname(notes_path))) if unit_notes[k].strip() else ""
+                if notes_html:
+                    out.append(f'<div class="notes"><p class="label">{esc(labels["notes"])}</p>{notes_html}</div>')
+                elif not notes_md.strip() and k == len(units) - 1:
+                    out.append(f'<div class="notes"><p class="label">{esc(labels["notes"])}</p>'
+                               f'<p class="notes-placeholder">{esc(labels.get("notes_placeholder", "[notes to be added]"))}</p></div>')
+            out.append("</section>")
+    report_path = os.path.join(os.path.dirname(os.path.dirname(path)), "..", "build", "notes_placement.txt")
+    os.makedirs(os.path.dirname(report_path), exist_ok=True)
+    open(report_path, "w", encoding="utf-8").write(
+        "Notes blocks that moved more than one unit away from the block before them: worth a look.\n"
+        "Fix one with '<!-- unit: N -->' (N = a sentence number, from build_book.py --sentences) on the line\n"
+        "before the block in the notes file; the blocks after it follow on from there.\n\n" + "\n".join(placements) + "\n")
+    print(f"{n} units; {len(placements)} notes placements to check in book/build/notes_placement.txt", file=sys.stderr)
     if spec.get("closing"):
         out.append(f'<p class="parva-closing">{esc(spec["closing"])}</p>')
     out.append("</section>")
