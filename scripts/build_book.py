@@ -29,6 +29,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BOOK = os.path.join(ROOT, "book")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_html_review import parse_sections, parse_correction_log  # noqa: E402
+from notes_style import style_notes  # noqa: E402
 
 DEVANAGARI_DIGITS = str.maketrans("0123456789", "०१२३४५६७८९")
 MISPRINT = re.compile("(\\d+)")
@@ -126,7 +127,7 @@ def load_text(first_page, last_page):
 def typeset(text):
     """Escape, keep each danda with the word before it, and turn misprint marks into †n."""
     t = esc(text)
-    t = re.sub(r" +([।॥])", " \\1", t)
+    t = re.sub(r" +([।॥])", "\u202f\\1", t)  # a narrow no-break space before each danda
     return MISPRINT.sub(lambda m: f'<sup class="misprint"><a href="#misprint-{m.group(1)}">†{m.group(1).translate(DEVANAGARI_DIGITS)}</a></sup>', t)
 
 
@@ -195,7 +196,7 @@ def section_main(cfg, path, state):
     out = ['<section class="main">', '<header class="parva-opening">']
     out += [f'<p class="parva-line">{esc(l)}</p>' for l in spec.get("opening", {}).get("lines", [])]
     out.append(f'<h1 class="parva-title">{esc(spec.get("opening", {}).get("heading", ""))}</h1></header>')
-    for p in spec["passages"]:
+    for n, p in enumerate(spec["passages"], 1):
         a, b = p["sentences"]
         if not (1 <= a <= b <= len(src)):
             sys.exit(f"Passage {p['id']}: sentences {a}–{b} are outside 1–{len(src)}.")
@@ -209,12 +210,13 @@ def section_main(cfg, path, state):
         pada_html = sep.join(wrap(typeset(s)) for s in pada[a - 1:b])
         notes_path = os.path.join(base, p["notes"]) if p.get("notes") else None
         notes_md = open(notes_path, encoding="utf-8").read() if notes_path and os.path.exists(notes_path) else ""
-        notes_html = markdown_html(notes_md, os.path.dirname(notes_path)) if notes_path else ""
+        notes_html = style_notes(markdown_html(notes_md, os.path.dirname(notes_path))) if notes_path else ""
         out.append(f'<section class="passage{" verse" if verse else ""}" id="{esc(p["id"])}">')
         if p.get("heading"):
             out.append(f'<h2 class="passage-heading">{esc(p["heading"])}</h2>')
         if opts.get("show_mula_label", True):
-            out.append(f'<p class="label">{esc(labels["mula"])}</p>')
+            num = f' <span class="passage-no">{str(n).translate(DEVANAGARI_DIGITS)}</span>' if opts.get("number_passages") else ""
+            out.append(f'<p class="label">{esc(labels["mula"])}{num}</p>')
         out.append(f'<div class="mula">{mula}</div>')
         if opts.get("show_pada", True):
             out.append(f'<div class="pada"><p class="label">{esc(labels["pada"])}</p><div class="pada-text">{pada_html}</div></div>')

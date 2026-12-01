@@ -1,6 +1,6 @@
 /* Theme for the Ādiparva book: page size, fonts, colours and layout.
    Change the tokens first; everything below is built from them. */
-@import url("https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Sanskrit&family=Noto+Serif+Devanagari:wght@400;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Sanskrit&family=Noto+Serif+Devanagari:wght@400;600;700&family=Noto+Serif:ital,wght@1,400&family=Noto+Serif+Tamil&display=swap");
 
 :root {
   --ink: #1b1713;           /* body text */
@@ -13,7 +13,8 @@
   --cover-gold: #d9a84e;
 
   --text-face: "Tiro Devanagari Sanskrit", "Noto Serif Devanagari", serif;  /* the source text and verses */
-  --notes-face: "Noto Serif Devanagari", "Tiro Devanagari Sanskrit", serif; /* padaccheda, notes, prose */
+  --notes-face: "Noto Serif Devanagari", "Tiro Devanagari Sanskrit", "Noto Serif Tamil", serif; /* padaccheda, notes, prose */
+  --gloss-face: "Noto Serif", Georgia, serif;  /* English glosses in the notes, in italic */
 
   --mula-size: 13pt;
   --pada-size: 11pt;
@@ -84,26 +85,58 @@ body { margin: 0; font-family: var(--notes-face); font-size: var(--prose-size); 
 .works li { break-inside: avoid; }
 .works .works-note { margin-top: 4mm; font-family: var(--notes-face); font-size: 9pt; color: var(--muted); }
 
-/* ---------- main text ---------- */
+/* ---------- main text ----------
+   Three layers, each with one voice:
+   the source text (मूलपाठः)  large, in the text face, ragged right so Devanagari is not stretched;
+   the padaccheda              smaller, in the notes face, on a shaded band;
+   the class notes             smallest. Glosses lead with an accent headword, grammar sits in a ruled
+                               block, quoted verses are set in the text face, references are muted.
+   Accent colour marks only what the eye should find: headings, labels, headwords. */
 .main { break-before: page; }
 .parva-opening { text-align: center; font-family: var(--text-face); margin-bottom: 6mm; }
 .parva-line { margin: 0; font-size: 12pt; }
 .parva-title { margin: 2mm 0 0; font-weight: 400; font-size: 26pt; color: var(--accent); }
 .parva-closing { text-align: center; font-family: var(--text-face); font-size: 13pt; margin-top: 8mm; }
 
-.passage { margin-bottom: 8mm; }
-.passage + .passage { border-top: 1px solid var(--rule); padding-top: 5mm; }
-.passage-heading { margin: 0 0 2mm; font-size: 10pt; font-weight: 600; letter-spacing: 0.03em; color: var(--accent); }
-.label { margin: 0 0 1mm; font-size: 8.5pt; font-weight: 600; letter-spacing: 0.05em; color: var(--accent); break-after: avoid; }
-.mula { font-family: var(--text-face); font-size: var(--mula-size); line-height: 1.75; text-align: justify; margin-bottom: 3mm; }
+.passage { margin-bottom: 7mm; }
+.passage + .passage::before { content: ""; display: block; width: 24mm; margin: 0 auto 6mm; border-top: 1px solid var(--rule); }
+.passage-heading { margin: 0 0 2mm; font-family: var(--text-face); font-size: 13pt; font-weight: 400; color: var(--accent); text-align: center; }
+.label { margin: 0 0 1.2mm; font-size: 8pt; font-weight: 600; letter-spacing: 0.06em; color: var(--muted); break-after: avoid; }
+.passage-no { margin-left: 1.5mm; padding: 0 1.4mm; border: 0.6pt solid var(--rule); border-radius: 1mm; font-weight: 400; color: var(--accent); }
+
+.mula { font-family: var(--text-face); font-size: var(--mula-size); line-height: 1.8; text-align: left; margin-bottom: 3.5mm; }
 .passage.verse .mula, .passage.verse .pada-text { display: flex; flex-direction: column; align-items: center; text-align: center; }
-.pada { background: var(--band); padding: 2.5mm 4mm; margin-bottom: 4mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.pada-text { font-size: var(--pada-size); line-height: 1.65; }
-.notes { font-size: var(--notes-size); line-height: 1.55; }
-.notes p { margin: 0 0 1.6mm; }
-.notes strong { color: var(--accent); font-weight: 600; }
+
+.pada { background: var(--band); padding: 2.5mm 4mm 3mm; margin-bottom: 4.5mm; border-radius: 1mm;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.pada .label { color: var(--accent); opacity: 0.8; }
+.pada-text { font-size: var(--pada-size); line-height: 1.7; }
+
+.notes { font-size: var(--notes-size); line-height: 1.6; }
+.notes > .label { border-bottom: 0.6pt solid var(--rule); padding-bottom: 0.8mm; margin-bottom: 2mm; }
+.notes p { margin: 0 0 1.4mm; }
+.notes strong { font-weight: 600; color: inherit; }
+.notes sup { font-size: 0.65em; color: var(--accent); }
 .notes img { display: block; max-width: 60mm; margin: 2mm 0; }
 .notes ol, .notes ul { margin: 0 0 2mm; padding-left: 6mm; }
+
+/* a gloss: the headword stands out, the explanation hangs under it */
+.notes p.entry { padding-left: 4mm; text-indent: -4mm; margin-top: 2mm; }
+.notes .hw { font-weight: 600; color: var(--accent); }
+.notes .dash { color: var(--muted); }
+
+/* grammar: derivations and sūtras, kept together in a quiet block */
+.notes .gram { margin: 1mm 0 2.2mm 1mm; padding-left: 3mm; border-left: 1.2pt solid var(--rule); font-size: 0.95em; }
+.notes .gram p { margin: 0 0 0.9mm; }
+.notes .gram p.entry, .notes .gram p { padding-left: 0; text-indent: 0; }
+.notes .gram .hw { color: var(--ink); }
+
+/* quoted verses (Mahābhārata, Amarakośa, kāvya): in the text face, indented like verse */
+.notes .quote { margin: 1.5mm 0 2.5mm 6mm; font-family: var(--text-face); font-size: 1.05em; line-height: 1.55; }
+.notes .quote p { margin: 0; }
+
+.notes .ref { font-size: 0.82em; color: var(--muted); white-space: nowrap; }
+.notes .en { font-family: var(--gloss-face); font-style: italic; font-size: 0.9em; }
 .notes-placeholder, .placeholder .prose-body { color: var(--muted); }
 sup.misprint a { color: var(--accent); text-decoration: none; font-size: 0.7em; }
 

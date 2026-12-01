@@ -14,6 +14,7 @@
   },
   "main": {
     "show_mula_label": true,
+    "number_passages": true,
     "show_pada": true,
     "show_notes": true
   },
@@ -21,7 +22,8 @@
     { "type": "cover", "source": "content/cover.md" },
     { "type": "verses", "source": "content/front/01-gurvandanam.md" },
     { "type": "portrait", "source": "content/front/02-portrait.md" },
-    { "type": "prose", "source": "content/front/02a-krtayah.md" },
+    { "type": "prose", "source": "content/front/02a-jivanacaritam.md" },
+    { "type": "prose", "source": "content/front/02b-krtayah.md" },
     { "type": "prose", "source": "content/front/03-foreword.md" },
     { "type": "prose", "source": "content/front/04-reviewer.md" },
     { "type": "prose", "source": "content/front/05-coordinator.md" },
