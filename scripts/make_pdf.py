@@ -4,6 +4,7 @@
     python3 scripts/make_pdf.py book                  # rebuild the book → book/build/adiparva_book_<date>.pdf
     python3 scripts/make_pdf.py md FILE.md [-o OUT]   # any Markdown file → PDF (default: next to it)
     python3 scripts/make_pdf.py sources               # book/mahabharata_sources.md → book/mahabharata_sources.pdf
+    python3 scripts/make_pdf.py joins                 # output/corrections/padaccheda_joins.md → its .pdf
 
 The PDF is printed by headless Chrome or Chromium. The script looks for one in this order:
 $CHROME, chrome/chromium on PATH, Playwright's Chromium, then Chrome or Edge on Windows (under WSL).
@@ -286,6 +287,87 @@ def make_sources(out):
     print(f"Wrote {os.path.relpath(out, ROOT)}")
 
 
+# ---------- the padaccheda joins ----------
+
+JOINS_MD = os.path.join(ROOT, "output", "corrections", "padaccheda_joins.md")
+JOINS_CSS = os.path.join(ROOT, "book", "theme", "joins.css")
+SECTION_NOTES = {
+    "Upasargas": "A prefix is kept with its verb or noun: अनु-मतः → अनुमतः. Grouped by the prefix.",
+    "Negative अ-/अन्-": "The negative prefix is kept with its word: अ-कार्यम् → अकार्यम्.",
+    "स्व": "स्व is kept with the word it begins: स्व-शरस्य → स्वशरस्य.",
+}
+
+
+def joins_html(md):
+    """The joins list as a typeset page: one section per rule, each word as before → after · pages."""
+    esc = htmllib.escape
+    lines = md.splitlines()
+    title = re.sub(r"^#\s*", "", lines[0])
+    intro = [l for l in lines[1:] if l.strip() and not l.startswith(("#", "|"))]
+    sections, cur = [], None
+    for line in lines:
+        if (m := re.match(r"^## (.+?) \((\d+)\)\s*$", line)):
+            cur = {"name": m.group(1), "count": int(m.group(2)), "rows": []}
+            sections.append(cur)
+        elif cur and line.startswith("|") and not re.match(r"^\|\s*(Before|:?-)", line):
+            before, after, pages = [c.strip() for c in line.strip().strip("|").split("|")]
+            cur["rows"].append((before, after, pages))
+
+    def before_html(word):  # the hyphens that the join removes, set in the accent
+        return '<span class="cut">-</span>'.join(esc(p) for p in word.split("-"))
+
+    def after_html(word):   # a hyphen still in the word (a compound) stays, quietly
+        return '<span class="keep">-</span>'.join(esc(p) for p in word.split("-"))
+
+    def row(before, after, pages):
+        pgs = ", ".join(str(int(x)) for x in re.findall(r"\d+", pages))
+        return (f'<div class="w"><span class="before">{before_html(before)}</span><span class="arrow">→</span>'
+                f'<span class="after">{after_html(after)}</span><span class="pages">{pgs}</span></div>')
+
+    total = sum(s["count"] for s in sections)
+    summary = "".join(f'<tr><td>{esc(s["name"])}</td><td>{s["count"]}</td></tr>' for s in sections)
+    body = []
+    for s in sections:
+        note = SECTION_NOTES.get(s["name"], "")
+        if "+" in s["name"]:
+            note = "Words that fall under both rules."
+        body.append(f'<section class="rule"><h2>{esc(s["name"])}<span class="count">{s["count"]}</span></h2>'
+                    + (f'<p class="rule-note">{esc(note)}</p>' if note else ""))
+        rows = s["rows"]
+        if len(rows) > 60:  # long lists: group by the first part of the word (the prefix)
+            groups = {}
+            for r in rows:
+                groups.setdefault(r[0].split("-")[0], []).append(r)
+            body.append('<div class="cols">' + "".join(
+                f'<div class="group"><h3>{esc(k)}<span class="n">{len(v)}</span></h3>' + "".join(row(*r) for r in v) + "</div>"
+                for k, v in groups.items()) + "</div>")
+        else:
+            body.append('<div class="cols">' + "".join(row(*r) for r in rows) + "</div>")
+        body.append("</section>")
+    css = open(JOINS_CSS, encoding="utf-8").read()
+    head = (f'<header class="title-block"><p class="kicker">Lakshmana Suri’s Bhārata Saṅgraha · Ādiparva</p>'
+            f'<h1>{esc(title)}</h1><p class="dev">पदच्छेदसहितः पाठः — सन्धिविभागसंशोधनानि</p></header>'
+            + "".join(f'<p class="intro">{esc(l)}</p>' for l in intro if not re.match(r"^\d+ distinct words", l))
+            + f'<table class="summary"><thead><tr><th>Rule</th><th>Words</th></tr></thead><tbody>{summary}'
+              f'<tr><td>All</td><td>{total}</td></tr></tbody></table>'
+            + '<p class="legend"><span class="before">अनु<span class="cut">-</span>मतः</span> <span class="arrow">→</span> '
+              '<span class="after">अनुमतः</span> <span class="pages">17, 20</span>'
+              '<span class="legend-text">as split before, joined now, and the book pages where it occurs</span></p>')
+    return (f'<!doctype html><html lang="sa"><head><meta charset="utf-8"><title>{esc(title)}</title>'
+            f"<style>{css}</style></head><body>{head}{''.join(body)}</body></html>")
+
+
+def make_joins(out):
+    out = out or os.path.splitext(JOINS_MD)[0] + ".pdf"
+    with tempfile.TemporaryDirectory() as tmp:
+        page = os.path.join(tmp, "joins.html")
+        open(page, "w", encoding="utf-8").write(joins_html(open(JOINS_MD, encoding="utf-8").read()))
+        printing = os.path.join(os.path.dirname(out), "printing.tmp.pdf")
+        print_pdf(page, printing, quiet=True)
+        os.replace(printing, out)
+    print(f"Wrote {os.path.relpath(out, ROOT)}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="what", required=True)
@@ -296,8 +378,11 @@ def main():
     m.add_argument("-o", "--out", help="PDF path (default: the Markdown file's name with .pdf)")
     src = sub.add_parser("sources", help="print book/mahabharata_sources.md in its own theme")
     src.add_argument("-o", "--out", help="PDF path (default: book/mahabharata_sources.pdf)")
+    j = sub.add_parser("joins", help="print output/corrections/padaccheda_joins.md in its own theme")
+    j.add_argument("-o", "--out", help="PDF path (default: output/corrections/padaccheda_joins.pdf)")
     a = ap.parse_args()
-    {"book": lambda: make_book(a.out), "md": lambda: make_md(a.file, a.out), "sources": lambda: make_sources(a.out)}[a.what]()
+    {"book": lambda: make_book(a.out), "md": lambda: make_md(a.file, a.out), "sources": lambda: make_sources(a.out),
+     "joins": lambda: make_joins(a.out)}[a.what]()
 
 
 if __name__ == "__main__":

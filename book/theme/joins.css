@@ -1,0 +1,69 @@
+/* Theme for the PDF of output/corrections/padaccheda_joins.md (python3 scripts/make_pdf.py joins).
+   The same family as the sources PDF: Tiro Devanagari Sanskrit for the joined word, Noto Serif
+   Devanagari for the old split, Noto Serif for English, the book's maroon accent. */
+@import url("https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Sanskrit&family=Noto+Serif+Devanagari:wght@400;600&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap");
+
+:root {
+  --ink: #1b1713;
+  --muted: #6a5b52;
+  --accent: #7a1f1f;
+  --rule: #d9cbbb;
+  --band: #f6f0ea;
+  --text-face: "Tiro Devanagari Sanskrit", "Noto Serif Devanagari", serif;
+  --split-face: "Noto Serif Devanagari", "Tiro Devanagari Sanskrit", serif;
+  --prose-face: "Noto Serif", "Noto Serif Devanagari", Georgia, serif;
+}
+
+@page {
+  size: A4;
+  margin: 20mm 22mm 20mm 22mm;
+  @top-left { content: "Bhārata Saṅgraha · Ādiparva"; font: italic 8pt "Noto Serif", serif; color: #6a5b52; }
+  @top-right { content: "Padaccheda: words now joined"; font: italic 8pt "Noto Serif", serif; color: #6a5b52; }
+  @bottom-center { content: counter(page) " / " counter(pages); font: 8pt "Noto Serif", serif; color: #6a5b52; }
+}
+@page :first { @top-left { content: none; } @top-right { content: none; } }
+
+* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html { color: var(--ink); background: #fff; }
+body { margin: 0; font-family: var(--prose-face); font-size: 10pt; line-height: 1.55; }
+
+/* ---------- title ---------- */
+.title-block { margin: 6mm 0 7mm; padding-bottom: 6mm; border-bottom: 1.2pt solid var(--accent); }
+.kicker { margin: 0 0 2mm; font-size: 8.5pt; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.title-block h1 { margin: 0; font-weight: 400; font-size: 24pt; line-height: 1.2; color: var(--accent); text-wrap: balance; }
+.title-block .dev { margin: 1.5mm 0 0; font-family: var(--text-face); font-size: 15pt; }
+.intro { margin: 0 0 3mm; max-width: 140mm; font-family: var(--prose-face); }
+
+table.summary { width: 70mm; border-collapse: collapse; margin: 3mm 0 5mm; font-size: 9pt; }
+table.summary th { text-align: left; font-weight: 600; font-size: 7.5pt; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--muted); border-bottom: 1pt solid var(--accent); padding: 1.2mm 2mm; }
+table.summary td { padding: 1mm 2mm; border-bottom: 0.5pt solid #ece3d9; }
+table.summary td:last-child, table.summary th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+table.summary tr:last-child td { border-bottom: none; border-top: 1pt solid var(--rule); font-weight: 600; }
+
+.legend { display: flex; align-items: baseline; gap: 2.5mm; margin: 0 0 4mm; padding: 2mm 3mm; background: var(--band); border-radius: 1mm; }
+.legend-text { margin-left: 3mm; font-size: 8.5pt; font-style: italic; color: var(--muted); }
+
+/* ---------- one section per rule ---------- */
+h2 { margin: 8mm 0 1.5mm; font-weight: 600; font-size: 13pt; color: var(--accent); break-after: avoid; font-family: var(--prose-face); }
+h2::after { content: ""; display: block; width: 14mm; height: 1pt; background: var(--accent); margin-top: 1.5mm; }
+h2 .count { margin-left: 2.5mm; font-size: 9pt; font-weight: 400; color: var(--muted); }
+.rule-note { margin: 0 0 3mm; font-size: 9pt; color: var(--muted); break-after: avoid; }
+
+.cols { columns: 2; column-gap: 9mm; column-rule: 0.5pt solid #efe7de; }
+
+/* the prefix groups inside the long list */
+.group { break-inside: avoid-column; margin-bottom: 3mm; }
+.group h3 { margin: 0 0 0.8mm; padding: 0.6mm 2mm; background: var(--band); border-left: 2pt solid var(--accent);
+  font-family: var(--text-face); font-weight: 400; font-size: 11pt; color: var(--accent); break-after: avoid; }
+.group h3 .n { float: right; margin-top: 0.8mm; font-family: var(--prose-face); font-size: 7.5pt; color: var(--muted); }
+
+/* one word: the old split, an arrow, the joined word, the pages */
+.w { display: grid; grid-template-columns: minmax(0, 1fr) 4mm minmax(0, 1fr) 11mm; align-items: baseline; column-gap: 1.2mm;
+  padding: 0.5mm 0; border-bottom: 0.4pt solid #f1ebe4; break-inside: avoid; }
+.before { font-family: var(--split-face); font-size: 9.5pt; color: var(--muted); overflow-wrap: anywhere; }
+.cut { color: var(--accent); font-weight: 600; padding: 0 0.3pt; }
+.arrow { font-size: 8pt; color: #b9a89a; text-align: center; }
+.after { font-family: var(--text-face); font-size: 11.5pt; color: var(--ink); overflow-wrap: anywhere; }
+.keep { color: var(--muted); }
+.pages { font-size: 7.5pt; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
