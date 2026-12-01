@@ -46,6 +46,10 @@ body { margin: 0; font-family: var(--notes-face); font-size: var(--prose-size); 
 .cover-part { font-size: 24pt; }
 .cover-subtitle { font-size: 13pt; }
 .cover-subtitle-en { font-family: var(--notes-face); font-size: 9.5pt; letter-spacing: 0.04em; color: #e2cfa8; }
+.cover-teacher { margin-top: 6mm; display: flex; flex-direction: column; align-items: center; gap: 0.8mm; }
+.cover-teacher::before { content: ""; width: 18mm; height: 0.8pt; background: var(--cover-gold); margin-bottom: 3mm; }
+.cover-teacher-label { font-size: 9.5pt; letter-spacing: 0.04em; color: #e2cfa8; }
+.cover-teacher-name { font-size: 15pt; color: var(--cover-ink); }
 .cover-logo { width: 25mm; height: 25mm; object-fit: contain; background: #fbf6ee; border-radius: 50%; padding: 1.5mm; }
 .cover-publisher { font-size: 11pt; }
 .cover-note { font-family: var(--notes-face); font-size: 9pt; color: #e2cfa8; }

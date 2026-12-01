@@ -142,7 +142,9 @@ def section_cover(cfg, path):
              f'<h1 class="cover-title">{esc(f.get("title"))}</h1>',
              f'<p class="cover-part">{esc(f.get("part"))}</p>',
              f'<p class="cover-subtitle">{esc(f.get("subtitle"))}</p>',
-             f'<p class="cover-subtitle-en">{esc(f.get("subtitle_en"))}</p>' if f.get("subtitle_en") else ""]
+             f'<p class="cover-subtitle-en">{esc(f.get("subtitle_en"))}</p>' if f.get("subtitle_en") else "",
+             (f'<div class="cover-teacher"><p class="cover-teacher-label">{esc(f.get("teacher_label"))}</p>'
+              f'<p class="cover-teacher-name">{esc(f.get("teacher"))}</p></div>') if f.get("teacher") else ""]
     foot = [logo_html, f'<p class="cover-publisher">{esc(f.get("publisher"))}</p>',
             f'<p class="cover-note">{esc(f.get("note"))}</p>' if f.get("note") else ""]
     return (f'<section class="cover"><div class="cover-frame"><div class="cover-head">{"".join(lines[:2])}</div>'
