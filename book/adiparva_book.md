@@ -29,4 +29,5 @@ How the book is built, and where to change what: [README.md](README.md). Early p
 
 - **Logo:** the cover uses the logo from the class notes (`assets/samskrita_bharati_usa_logo_436.png`, 436 px). That is too small for a sharp printed cover; a large PNG (1500 px or more) or a vector file (SVG, PDF, EPS) is needed. To revisit later.
 - **Title and credits:** cover wording, the teacher's name, and how the reviewer and coordinator are credited.
+- **Class notes kept local:** the imported notes (`book/content/main/notes/`, `media/`, `front/06-prakkathanam.md`) and the notes docx are in `.gitignore`, because the repository is public. A fresh clone builds the book without them (with a warning). Decide later whether to publish them.
 - **Pictures in the notes:** some (e.g. a ship's wheel) look like stock photos; check that they may be printed.

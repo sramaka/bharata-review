@@ -8,3 +8,9 @@ output/proofread_bundle.html
 
 # Built book (regenerate with scripts/build_book.py)
 book/build/
+
+# Class notes: kept local, not published (the repo is public)
+book/content/main/notes/
+book/content/main/media/
+book/content/front/06-prakkathanam.md
+assets/*June - Nov 2024.docx
