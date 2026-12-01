@@ -1,6 +1,6 @@
 # Ādiparva: Bhārata Saṅgraha with class notes
 
-**Status:** draft, 2026-11-30. Waiting for the initial table of contents.
+**Status:** draft, 2026-11-30. Initial table of contents added.
 
 ## Decisions so far
 
@@ -12,4 +12,8 @@
 
 ## Table of contents
 
-*To be added.*
+1. श्रीगुरुवन्दनम्
+2. चित्रम्
+3. प्रास्ताविकं किञ्चित्
+4. संशोधिका भणितिः
+5. वर्गसंयोजकात्
