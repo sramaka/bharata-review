@@ -40,6 +40,8 @@ The script prints with headless Chrome, Chromium or Edge. It finds one on Linux 
   - `06-prakkathanam.md`: the introduction from the class notes.
 - `content/main/passages.json`: the passages of the Ādiparva. Each passage lists the sentences it covers, its notes file, and optionally a heading and a `verse` layout. Run `python3 scripts/build_book.py --sentences` to see the sentence numbers. The build warns if a passage's first sentence no longer matches its `starts` text, or if a sentence is in no passage.
 - `content/main/notes/pNN.md`: the class notes for passage NN, in Markdown. Pictures go in `content/main/media/`.
+  - Mark a quoted verse by starting each of its lines with `> `. The book sets marked lines in the text face, indented like verse; nothing else is set as verse.
+  - The rest is sorted when the book is built (`scripts/notes_style.py`). A gloss that starts with a headword and a dash (`भीष्मः – …`) gets the headword highlighted. Grammar lines (derivations with `+` or `=>`, sūtras with references) go in a ruled block. References such as (३.३.५८) are muted, and English is set in italic.
 
 The notes were imported once from the class notes document with `scripts/import_class_notes.py`. The content files are now the master copy. Re-running the import overwrites them, and needs `--force`.
 

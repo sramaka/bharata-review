@@ -5,8 +5,11 @@ derivations, Pāṇini sūtras, quoted verses and passing emphasis. This module 
 HTML that pandoc makes from a notes file and marks what each paragraph is, so the theme
 can style each kind on its own. The notes' Markdown is never changed.
 
+Verses are not guessed: a quoted verse is marked in the notes by starting its lines with "> "
+(a Markdown blockquote). Everything else is sorted by the rules below.
+
   p.entry   a gloss: a headword, then its explanation  →  <span class="hw">headword</span>
-  .quote    quoted verse lines (one or more in a row)   →  set like verse, indented
+  .quote    quoted verses, marked "> " in the notes      →  set like verse, indented
   .gram     grammar lines: derivations, sūtras          →  a quiet block with a rule at the left
   .ref      sūtra and text references, e.g. (३.३.५८)    →  smaller, muted, never broken
   .en       English glosses                              →  italic Latin face
@@ -15,7 +18,8 @@ can style each kind on its own. The notes' Markdown is never changed.
 import re
 
 DEV = "ऀ-ॿ꣠-ꣿ"
-P = re.compile(r"<p>(.*?)</p>", re.S)
+P = re.compile(r'<p( data-verse="")?>(.*?)</p>', re.S)
+BLOCKQUOTE = re.compile(r"<blockquote>(.*?)</blockquote>", re.S)
 TAG = re.compile(r"<[^>]+>")
 # a sūtra or text reference: (३.३.५८), (२.३.१६), मनु० १०.८, अमर० (२.८.११६)
 REF = re.compile(r"(?:[" + DEV + r"]+०\s*)?\(?\s*[०-९]+(?:\.[०-९]+){1,3}\s*\)?")
@@ -28,19 +32,8 @@ def _text(fragment):
     return TAG.sub("", fragment).strip()
 
 
-def _looks_like_verse(text):
-    """Half-verses: each line 2–12 words with a danda only at its end, and no dash, brackets or abbreviations."""
-    lines = [l for l in text.split("\n") if l.strip()]
-    for line in lines:
-        body = re.sub(r"\s*(?:[" + DEV + r"]+०\s*)?[०-९.\s]*[।॥'’]*\s*$", "", line)
-        body = re.sub(r"[\s।॥'’]+$", "", body)
-        if not (2 <= len(body.split()) <= 12) or re.search(r"[।॥–—()=+]|\s-\s|०", body):
-            return False
-    return bool(lines) and re.search(r"[।॥]\s*['’]?\s*(?:[" + DEV + r"]+०[^<]*)?$", text) is not None
-
-
 def _kind(inner):
-    """'quote', 'gram' or 'plain' for one paragraph's inner HTML."""
+    """'gram' or 'plain' for one paragraph's inner HTML (verses are marked, not guessed)."""
     stripped = inner.strip()
     whole_bold = stripped.startswith("<strong>") and stripped.endswith("</strong>") and stripped.count("<strong>") == 1
     text = _text(inner)
@@ -48,8 +41,6 @@ def _kind(inner):
         return "gram"
     if REF.search(text) and not text.endswith(("॥", "॥'")):
         return "gram" if whole_bold else "plain"
-    if whole_bold and _looks_like_verse(text):
-        return "quote"
     return "gram" if whole_bold else "plain"
 
 
@@ -95,6 +86,8 @@ def _entry(inner):
 
 def style_notes(html_text):
     """Mark the kinds of paragraph in the notes' HTML and group runs of quotes and grammar."""
+    # a verse is a paragraph inside a blockquote: unwrap it and tag the paragraph
+    html_text = BLOCKQUOTE.sub(lambda m: m.group(1).replace("<p>", '<p data-verse="">'), html_text)
     out, run_kind, run = [], None, []
 
     def flush():
@@ -110,8 +103,8 @@ def style_notes(html_text):
             flush()
             out.append(between)
         pos = m.end()
-        inner = m.group(1)
-        kind = _kind(inner)
+        inner = m.group(2)
+        kind = "quote" if m.group(1) else _kind(inner)
         if kind in ("quote", "gram"):
             body = inner.strip()
             if body.count("<strong>") == 1 and body.startswith("<strong>") and body.endswith("</strong>"):
