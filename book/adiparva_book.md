@@ -17,3 +17,4 @@
 3. प्रास्ताविकं किञ्चित्
 4. संशोधिका भणितिः
 5. वर्गसंयोजकात्
+6. *आदिपर्व: the text and class notes. Entries to be supplied.*
