@@ -65,7 +65,7 @@ def win_path(path):
     return subprocess.run(["wslpath", "-w", path], capture_output=True, text=True, check=True).stdout.strip()
 
 
-def print_pdf(html, pdf):
+def print_pdf(html, pdf, quiet=False):
     """Print an HTML file to PDF with headless Chrome, honouring the page's @page rules."""
     browser, windows = find_browser()
     profile = tempfile.mkdtemp(prefix="pdf-chrome-")  # a throwaway profile, so an open browser is not disturbed
@@ -91,13 +91,57 @@ def print_pdf(html, pdf):
             sys.exit(f"Printing failed ({os.path.basename(browser)}):\n{r.stderr[-2000:]}")
     finally:
         shutil.rmtree(profile, ignore_errors=True)
-    print(f"Wrote {os.path.relpath(pdf, ROOT)}")
+    if not quiet:
+        print(f"Wrote {os.path.relpath(pdf, ROOT)}")
+
+
+BAND = (0xF6 / 255, 0xF0 / 255, 0xEA / 255)  # the padaccheda band, --band in the theme
+BAND_PAD = 3 * 72 / 25.4                     # its bottom padding, 3mm
+
+
+def trim_bands(pdf):
+    """Paint out the empty end of a padaccheda band that breaks across pages.
+
+    When a box breaks, Chrome stretches its first part to the bottom of the page (the CSS
+    fragmentation rules allow this), so a band ends the page with up to a line of empty shading.
+    CSS cannot prevent it; here the shading below the band's last line (plus its padding) is covered."""
+    try:
+        import pymupdf
+    except ImportError:
+        try:
+            import fitz as pymupdf
+        except ImportError:
+            print("note: PyMuPDF is not installed, so broken padaccheda bands keep their empty end", file=sys.stderr)
+            return
+    doc, trimmed = pymupdf.open(pdf), 0
+    for page in doc:
+        for d in page.get_drawings():
+            fill, r = d.get("fill"), d["rect"]
+            if not fill or any(abs(a - b) > 0.01 for a, b in zip(fill, BAND)) or r.height < 20:
+                continue
+            words = page.get_text("words", clip=r)
+            if not words:
+                continue
+            end = max(w[3] for w in words) + BAND_PAD
+            if r.y1 - end > 2 and r.y1 > page.rect.height * 0.8:  # only a band cut off at the foot of a page
+                page.draw_rect(pymupdf.Rect(r.x0 - 0.5, end, r.x1 + 0.5, r.y1 + 0.5), color=None, fill=(1, 1, 1), overlay=True)
+                trimmed += 1
+    if trimmed:
+        tmp = pdf + ".tmp"
+        doc.save(tmp, garbage=3, deflate=True)
+        doc.close()
+        os.replace(tmp, pdf)
+    print(f"Trimmed the empty end of {trimmed} padaccheda band(s) at page breaks")
 
 
 def make_book(out):
     subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "build_book.py")], check=True)
     out = out or os.path.join(ROOT, "book", "build", f"adiparva_book_{datetime.date.today().isoformat()}.pdf")
-    print_pdf(BOOK_HTML, out)
+    tmp = os.path.join(os.path.dirname(out), "printing.tmp.pdf")  # print beside it, then swap in: the old PDF may be open in a viewer
+    print_pdf(BOOK_HTML, tmp, quiet=True)
+    trim_bands(tmp)
+    os.replace(tmp, out)
+    print(f"Wrote {os.path.relpath(out, ROOT)}")
 
 
 def make_md(path, out):

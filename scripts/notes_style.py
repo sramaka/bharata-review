@@ -113,7 +113,9 @@ def style_notes(html_text):
         inner = m.group(1)
         kind = _kind(inner)
         if kind in ("quote", "gram"):
-            body = re.sub(r"^<strong>(.*)</strong>$", r"\1", inner.strip(), flags=re.S)
+            body = inner.strip()
+            if body.count("<strong>") == 1 and body.startswith("<strong>") and body.endswith("</strong>"):
+                body = body[len("<strong>"):-len("</strong>")]  # one bold run over the whole line: the block styles it
             if kind == "gram":
                 entry = _entry(body)
                 body = entry or _inline(body)

@@ -101,8 +101,8 @@ body { margin: 0; font-family: var(--notes-face); font-size: var(--prose-size); 
 .passage { margin-bottom: 7mm; }
 .passage + .passage::before { content: ""; display: block; width: 24mm; margin: 0 auto 6mm; border-top: 1px solid var(--rule); }
 .passage-heading { margin: 0 0 2mm; font-family: var(--text-face); font-size: 13pt; font-weight: 400; color: var(--accent); text-align: center; }
-.label { margin: 0 0 1.2mm; font-size: 8pt; font-weight: 600; letter-spacing: 0.06em; color: var(--muted); break-after: avoid; }
-.passage-no { margin-left: 1.5mm; padding: 0 1.4mm; border: 0.6pt solid var(--rule); border-radius: 1mm; font-weight: 400; color: var(--accent); }
+.label { margin: 0 0 1.2mm; break-inside: avoid; font-size: 8pt; font-weight: 600; letter-spacing: 0.06em; color: var(--muted); break-after: avoid; }
+.passage-no { display: inline-block; margin-left: 1.5mm; padding: 0 1.4mm; border: 0.6pt solid var(--rule); border-radius: 1mm; font-weight: 400; color: var(--accent); }
 
 .mula { font-family: var(--text-face); font-size: var(--mula-size); line-height: 1.8; text-align: left; margin-bottom: 3.5mm; }
 .passage.verse .mula, .passage.verse .pada-text { display: flex; flex-direction: column; align-items: center; text-align: center; }
