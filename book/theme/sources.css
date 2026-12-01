@@ -1,0 +1,103 @@
+/* Theme for the PDF of book/mahabharata_sources.md (python3 scripts/make_pdf.py sources).
+   Same family as the book: Tiro Devanagari Sanskrit for Lakshmana Suri's text, Noto Serif
+   Devanagari for the Mahābhārata ślokas, Noto Serif for English, the book's maroon accent. */
+@import url("https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Sanskrit&family=Noto+Serif+Devanagari:wght@400;600&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap");
+
+:root {
+  --ink: #1b1713;
+  --muted: #6a5b52;
+  --accent: #7a1f1f;
+  --rule: #d9cbbb;
+  --band: #f6f0ea;
+  /* one colour per label, used for the chips and the left edge of each entry */
+  --close: #7a1f1f;
+  --content: #8a6416;
+  --elaboration: #4a5a6a;
+
+  --text-face: "Tiro Devanagari Sanskrit", "Noto Serif Devanagari", serif;
+  --sloka-face: "Noto Serif Devanagari", "Tiro Devanagari Sanskrit", serif;
+  --prose-face: "Noto Serif", "Noto Serif Devanagari", Georgia, serif;
+}
+
+@page {
+  size: A4;
+  margin: 20mm 24mm 20mm 24mm;
+  @top-left { content: "Bhārata Saṅgraha · Ādiparva"; font: italic 8pt "Noto Serif", serif; color: #6a5b52; }
+  @top-right { content: "Sources in the Mahābhārata"; font: italic 8pt "Noto Serif", serif; color: #6a5b52; }
+  @bottom-center { content: counter(page) " / " counter(pages); font: 8pt "Noto Serif", serif; color: #6a5b52; }
+}
+@page :first { @top-left { content: none; } @top-right { content: none; } }
+
+* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html { color: var(--ink); background: #fff; }
+body { margin: 0; font-family: var(--prose-face); font-size: 10pt; line-height: 1.55; }
+@media screen { body { max-width: 170mm; margin: 0 auto; padding: 16mm 12mm; } }
+
+/* ---------- title ---------- */
+.title-block { margin: 6mm 0 9mm; padding-bottom: 6mm; border-bottom: 1.2pt solid var(--accent); }
+.kicker { margin: 0 0 2mm; font-size: 8.5pt; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.title-block h1 { margin: 0; font-weight: 400; font-size: 26pt; line-height: 1.2; color: var(--accent); }
+.title-block .dev { margin: 1.5mm 0 0; font-family: var(--text-face); font-size: 15pt; color: var(--ink); }
+.title-block .status { margin: 4mm 0 0; font-size: 9pt; color: var(--muted); }
+
+/* ---------- prose sections ---------- */
+h2 { margin: 9mm 0 3mm; font-weight: 600; font-size: 13pt; color: var(--accent); break-after: avoid; }
+h2::after { content: ""; display: block; width: 14mm; height: 1pt; background: var(--accent); margin-top: 1.5mm; }
+p { margin: 0 0 2.2mm; }
+ul { margin: 0 0 3mm; padding-left: 5mm; }
+li { margin-bottom: 1.4mm; }
+li::marker { color: var(--accent); }
+strong { font-weight: 600; }
+em { font-style: italic; }
+
+/* label chips, wherever a label is named */
+.chip { display: inline-block; padding: 0 1.6mm; border-radius: 3mm; font-size: 6.8pt; font-style: normal; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.7; color: #fff; vertical-align: 0.5pt; }
+.chip.close { background: var(--close); }
+.chip.content { background: var(--content); }
+.chip.elaboration { background: var(--elaboration); }
+
+/* ---------- tables ---------- */
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 5mm; font-size: 9pt; }
+thead { display: table-header-group; }
+th { text-align: left; font-weight: 600; font-size: 7.5pt; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+  border-bottom: 1pt solid var(--accent); padding: 1.2mm 2mm; }
+td { padding: 1.1mm 2mm; border-bottom: 0.5pt solid #ece3d9; vertical-align: top; }
+tr { break-inside: avoid; }
+td:first-child { font-family: var(--text-face); font-size: 10.5pt; }
+table.summary { width: 70mm; }
+table.summary td:first-child { font-family: var(--prose-face); font-size: 9pt; }
+table.summary td:last-child, table.summary th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+table.summary tr:last-child td { border-bottom: none; border-top: 1pt solid var(--rule); font-weight: 600; }
+
+/* ---------- differences ---------- */
+ul.differences { list-style: none; padding: 0; }
+ul.differences li { padding: 1.5mm 0 1.5mm 4mm; border-left: 1.5pt solid var(--rule); margin-bottom: 2mm; break-inside: avoid; }
+ul.differences .ep { font-family: var(--text-face); font-weight: 400; font-size: 10.5pt; color: var(--accent); }
+.loc { font-size: 8.5pt; color: var(--muted); }
+
+/* ---------- sentence by sentence ---------- */
+h2.sbs { break-before: page; }
+h3 { margin: 8mm 0 3.5mm; padding: 1.8mm 3mm; background: var(--band); border-left: 2.5pt solid var(--accent);
+  font-family: var(--text-face); font-weight: 400; font-size: 13pt; color: var(--accent); break-after: avoid; }
+h3 .adh { float: right; margin-top: 1mm; font-family: var(--prose-face); font-size: 8pt; color: var(--muted); }
+
+.entry { display: grid; grid-template-columns: 23mm 1fr; column-gap: 4mm; padding: 2.5mm 0 3mm; border-bottom: 0.5pt solid #efe7de; }
+.entry .meta { text-align: right; padding-top: 0.6mm; }
+.entry .sec { display: block; font-weight: 600; font-size: 10pt; color: var(--ink); font-variant-numeric: tabular-nums; }
+.entry .pg { display: block; margin: 0.3mm 0 1.2mm; font-size: 7.5pt; color: var(--muted); }
+.entry .body { min-width: 0; }
+.entry .sentence { margin: 0 0 1.8mm; font-family: var(--text-face); font-size: 12pt; line-height: 1.7; break-after: avoid; }
+
+/* the Mahābhārata ślokas: two half-lines, the reference set off to the right */
+.sloka { margin: 0 0 1.6mm; padding-left: 3.5mm; border-left: 1.5pt solid var(--rule); break-inside: avoid;
+  font-family: var(--sloka-face); font-size: 10pt; line-height: 1.6; }
+.entry.close .sloka { border-left-color: var(--close); }
+.entry.content .sloka { border-left-color: #c9a75f; }
+.sloka .half { display: block; }
+.sloka .half + .half { padding-left: 5mm; }
+.sloka .half.last { display: flex; justify-content: space-between; align-items: baseline; gap: 4mm; }
+.sloka .ref { flex: none; font-family: var(--prose-face); font-size: 7.5pt;
+  letter-spacing: 0.03em; color: var(--muted); font-variant-numeric: tabular-nums; }
+.note { margin: 0.8mm 0 0; font-size: 8.8pt; line-height: 1.5; color: #4a403a; }
+.note .tag { font-size: 7pt; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-right: 1.5mm; }

@@ -3,6 +3,7 @@
 
     python3 scripts/make_pdf.py book                  # rebuild the book → book/build/adiparva_book_<date>.pdf
     python3 scripts/make_pdf.py md FILE.md [-o OUT]   # any Markdown file → PDF (default: next to it)
+    python3 scripts/make_pdf.py sources               # book/mahabharata_sources.md → book/mahabharata_sources.pdf
 
 The PDF is printed by headless Chrome or Chromium. The script looks for one in this order:
 $CHROME, chrome/chromium on PATH, Playwright's Chromium, then Chrome or Edge on Windows (under WSL).
@@ -11,6 +12,8 @@ Fonts come from Google Fonts, so the machine needs internet access.
 import argparse
 import datetime
 import glob
+import html as htmllib
+import re
 import os
 import shutil
 import subprocess
@@ -157,6 +160,132 @@ def make_md(path, out):
         print_pdf(html, out)
 
 
+# ---------- the Mahābhārata sources ----------
+
+SOURCES_MD = os.path.join(ROOT, "book", "mahabharata_sources.md")
+SOURCES_CSS = os.path.join(ROOT, "book", "theme", "sources.css")
+LABELS = ("close", "content", "elaboration")
+
+
+def blocks(html_text):
+    """The top-level elements of pandoc's HTML, each whole even when it nests its own kind (lists in lists)."""
+    out, pos = [], 0
+    while (m := re.compile(r"<(\w+)[^>]*>").search(html_text, pos)):
+        tag, depth, i = m.group(1), 0, m.start()
+        for t in re.finditer(rf"<(/?){tag}\b[^>]*>", html_text[i:]):
+            depth += -1 if t.group(1) else 1
+            if depth == 0:
+                end = i + t.end()
+                break
+        else:
+            end = len(html_text)
+        out.append(html_text[i:end])
+        pos = end
+    return out
+
+
+def dandas(text):
+    """A narrow no-break space before each danda, as in the book."""
+    return re.sub(r"\s+([।॥])", "\u202f\\1", text)
+
+
+def chip(label):
+    return f'<span class="chip {label}">{label}</span>'
+
+
+def sloka_html(inner):
+    """'half । half ॥ (1.92.18)' → the half-lines one under the other, the reference to the right."""
+    m = re.match(r"(.*?)\s*\(([^()]*)\)\s*$", inner, re.S)
+    verse, ref = (m.group(1), m.group(2)) if m else (inner, "")
+    halves = [h for h in re.split(r"(?<=[।॥])\s+", dandas(verse).strip()) if h]
+    last = len(halves) - 1
+    lines = "".join(f'<span class="half last"><span>{h}</span><span class="ref">{ref}</span></span>' if i == last and ref
+                    else f'<span class="half">{h}</span>' for i, h in enumerate(halves))
+    return f'<p class="sloka">{lines}</p>'
+
+
+def episodes_table(md):
+    """Episode → (book pages, adhyāyas) from the episodes table, to head each episode."""
+    eps = {}
+    for line in md.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) == 4 and re.match(r"[\d–]+$", cells[1]):
+            eps[cells[0]] = (cells[1], cells[2])
+    return eps
+
+
+def sources_html(md):
+    title = re.search(r"^# (.+)$", md, re.M).group(1)
+    status = re.search(r"^\*\*Status:\*\*\s*(.+)$", md, re.M).group(1)
+    eps = episodes_table(md)
+    body_md = md[md.index("\n", md.index("**Status:**")):]
+    body_md = re.split(r"^## Next steps", body_md, flags=re.M)[0]   # a working note, not for readers
+    body = subprocess.run(["pandoc", "-f", "gfm", "-t", "html", "--wrap=none"], input=body_md,
+                          capture_output=True, text=True, check=True).stdout
+    out, section, entry = [], "", None
+
+    def close_entry():
+        nonlocal entry
+        if entry:
+            out.append(entry + "</div></div>")
+            entry = None
+
+    for blk in blocks(body):
+        if blk.startswith("<h2"):
+            close_entry()
+            section = re.sub(r"<[^>]+>", "", blk)
+            if section.startswith("Sentence by sentence"):
+                blk = blk.replace("<h2", '<h2 class="sbs"', 1)
+            out.append(blk)
+        elif blk.startswith("<h3"):
+            close_entry()
+            name = re.sub(r"<[^>]+>", "", blk).strip()
+            pages, adh = eps.get(name, ("", ""))
+            side = f'<span class="adh">{"MBh " + htmllib.escape(adh) if adh else ""}{" · book p. " + pages if pages else ""}</span>' if pages else ""
+            out.append(f"<h3>{side}{htmllib.escape(name)}</h3>")
+        elif (m := re.match(r"<p><strong>§(\d+)</strong> \(p\. ([^,]+), <em>(\w+)</em>\) (.*)</p>$", blk, re.S)):
+            close_entry()
+            n, pg, label, sentence = m.groups()
+            entry = (f'<div class="entry {label}"><div class="meta"><span class="sec">§{n}</span>'
+                     f'<span class="pg">p. {pg}</span>{chip(label)}</div><div class="body">'
+                     f'<p class="sentence">{dandas(sentence)}</p>')
+        elif entry and blk.startswith("<blockquote>"):
+            entry += "".join(sloka_html(p) for p in re.findall(r"<p>(.*?)</p>", blk, re.S))
+        elif entry and blk.startswith("<p><em>Note:</em>"):
+            entry += '<p class="note"><span class="tag">Note</span>' + blk[len("<p><em>Note:</em>"):-4].strip() + "</p>"
+        else:
+            close_entry()
+            if blk.startswith("<table>") and section == "Summary":
+                blk = blk.replace("<table>", '<table class="summary">', 1)
+                blk = re.sub(r"(<td[^>]*>)(" + "|".join(LABELS) + r")</td>", lambda m: m.group(1) + chip(m.group(2)) + "</td>", blk)
+            elif blk.startswith("<ul>") and section.startswith("Differences"):
+                blk = blk.replace("<ul>", '<ul class="differences">', 1)
+                blk = re.sub(r"<li><strong>(.*?)</strong> \((§\d+), p\. ([^)]*)\):\s*",
+                             lambda m: f'<li><span class="ep">{m.group(1)}</span> <span class="loc">{m.group(2)} · book p. {m.group(3)}</span><br>', blk)
+            elif section == "How to read this":
+                for label in LABELS:
+                    blk = blk.replace(f"<strong>{label}</strong>:", chip(label))
+            out.append(blk)
+    close_entry()
+    css = open(SOURCES_CSS, encoding="utf-8").read()
+    head = (f'<header class="title-block"><p class="kicker">Lakshmana Suri’s Bhārata Saṅgraha</p>'
+            f'<h1>{htmllib.escape(title)}</h1><p class="dev">भारतसङ्ग्रहः — आदिपर्व · महाभारते मूलस्थानानि</p>'
+            f'<p class="status"><strong>Status:</strong> {htmllib.escape(re.sub(r"[*]", "", status))}</p></header>')
+    return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{htmllib.escape(title)}</title>'
+            f"<style>{css}</style></head><body>{head}{''.join(out)}</body></html>")
+
+
+def make_sources(out):
+    out = out or os.path.splitext(SOURCES_MD)[0] + ".pdf"
+    with tempfile.TemporaryDirectory() as tmp:
+        page = os.path.join(tmp, "sources.html")
+        open(page, "w", encoding="utf-8").write(sources_html(open(SOURCES_MD, encoding="utf-8").read()))
+        printing = os.path.join(os.path.dirname(out), "printing.tmp.pdf")
+        print_pdf(page, printing, quiet=True)
+        os.replace(printing, out)
+    print(f"Wrote {os.path.relpath(out, ROOT)}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="what", required=True)
@@ -165,8 +294,10 @@ def main():
     m = sub.add_parser("md", help="print a Markdown file")
     m.add_argument("file")
     m.add_argument("-o", "--out", help="PDF path (default: the Markdown file's name with .pdf)")
+    src = sub.add_parser("sources", help="print book/mahabharata_sources.md in its own theme")
+    src.add_argument("-o", "--out", help="PDF path (default: book/mahabharata_sources.pdf)")
     a = ap.parse_args()
-    make_book(a.out) if a.what == "book" else make_md(a.file, a.out)
+    {"book": lambda: make_book(a.out), "md": lambda: make_md(a.file, a.out), "sources": lambda: make_sources(a.out)}[a.what]()
 
 
 if __name__ == "__main__":
