@@ -36,5 +36,6 @@ How the book is built, and where to change what: [README.md](README.md). Early p
   - move a block: put `<!-- unit: N -->` on the line before it in the notes file (N = a sentence number from `python3 scripts/build_book.py --sentences`); the blocks after it follow on from there;
   - change the unit size: `UNIT_CHARS` in `scripts/build_book.py` (now 320);
   - go back to whole class passages: `"split_units": false` under `main` in `book.json`.
+- **Findings from the word analysis:** `output/morphology/findings.md` lists what the morphology agent noticed: padaccheda to correct (पुम्-नाम्नः → पुत्-नाम्नः, 51) or make consistent (युधि-ष्ठिर / युधिष्ठिर…), forms easy to misread (दत्तम् 230, दशद्भिः 92), and readings that differ from the Mahābhārata (वेश्यायाम् 72, चित्रसेनस्य 220, श्वेतकेतोः 232). None is changed yet; decide each.
 - **Kokila licence:** confirm with the publisher that Microsoft's licence for Kokila covers a printed, published book.
 - **Pictures in the notes:** some (e.g. a ship's wheel) look like stock photos; check that they may be printed.

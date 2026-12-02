@@ -1,0 +1,84 @@
+/* Theme for the morphology report (python3 scripts/make_pdf.py morphology). The family of the sources and joins
+   PDFs: Tiro Devanagari Sanskrit for the words, Noto Serif Devanagari for the analysis, Noto Serif for English. */
+@import url("https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Sanskrit&family=Noto+Serif+Devanagari:wght@400;600&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap");
+
+:root {
+  --ink: #1b1713; --muted: #6a5b52; --accent: #7a1f1f; --rule: #d9cbbb; --band: #f6f0ea; --ochre: #8a6416;
+  --text-face: "Tiro Devanagari Sanskrit", "Noto Serif Devanagari", serif;
+  --gram-face: "Noto Serif Devanagari", "Tiro Devanagari Sanskrit", serif;
+  --prose-face: "Noto Serif", "Noto Serif Devanagari", Georgia, serif;
+}
+@page {
+  size: A4; margin: 18mm 18mm 18mm 18mm;
+  @top-left { content: "Bhārata Saṅgraha · Ādiparva"; font: italic 8pt "Noto Serif", serif; color: #6a5b52; }
+  @top-right { content: "पदविश्लेषणम् · Morphology"; font: italic 8pt "Noto Serif", "Noto Serif Devanagari", serif; color: #6a5b52; }
+  @bottom-center { content: counter(page) " / " counter(pages); font: 8pt "Noto Serif", serif; color: #6a5b52; }
+}
+@page :first { @top-left { content: none; } @top-right { content: none; } }
+* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html { color: var(--ink); background: #fff; }
+body { margin: 0; font-family: var(--prose-face); font-size: 9.5pt; line-height: 1.5; }
+code { font-size: 0.88em; color: var(--muted); }
+
+.title-block { margin: 4mm 0 6mm; padding-bottom: 5mm; border-bottom: 1.2pt solid var(--accent); }
+.kicker { margin: 0 0 2mm; font-size: 8.5pt; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.title-block h1 { margin: 0; font-family: var(--text-face); font-weight: 400; font-size: 30pt; line-height: 1.2; color: var(--accent); }
+.title-block .sub { margin: 0.5mm 0 3mm; font-size: 13pt; }
+.intro { margin: 0; max-width: 150mm; color: #3d342e; }
+
+h2 { margin: 8mm 0 3mm; font-weight: 600; font-size: 13pt; color: var(--accent); break-after: avoid; font-family: var(--prose-face), var(--text-face); }
+h2::after { content: ""; display: block; width: 14mm; height: 1pt; background: var(--accent); margin-top: 1.5mm; }
+h2.newpage { break-before: page; margin-top: 0; }
+h2 .en { margin-left: 2mm; font-size: 10pt; font-weight: 400; font-style: italic; color: var(--ink); }
+h2 .count { margin-left: 3mm; font-size: 8.5pt; font-weight: 400; color: var(--muted); }
+.key { margin: 0 0 3mm; font-size: 8.3pt; color: var(--muted); }
+.key b { color: var(--accent); font-weight: 600; }
+
+/* overview */
+.stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3mm; margin: 0 0 6mm; }
+.stats > div { padding: 2.5mm 3mm; background: var(--band); border-radius: 1mm; }
+.stats .big { display: block; font-size: 17pt; font-weight: 600; color: var(--accent); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.stats .cap { font-size: 7.8pt; color: var(--muted); }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4mm 7mm; }
+.grid3 h3.t + table + h3.t { margin-top: 5mm; }
+h3.t { margin: 0 0 1.5mm; font-family: var(--gram-face); font-weight: 600; font-size: 9.5pt; color: var(--accent); }
+table.bars { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
+table.bars td { padding: 0.5mm 1.5mm 0.5mm 0; border-bottom: 0.4pt solid #f1ebe4; }
+table.bars .k { font-family: var(--gram-face); white-space: nowrap; width: 1%; }
+table.bars .n { text-align: right; width: 1%; font-variant-numeric: tabular-nums; color: var(--muted); padding-right: 2mm; }
+table.bars .bar span { display: block; height: 2.2mm; background: #c9a99a; border-radius: 0.6mm; }
+
+/* findings */
+.findings { font-size: 9pt; }
+.findings h3.fh { margin: 4mm 0 1.5mm; font-size: 10pt; font-weight: 600; color: var(--ink); break-after: avoid; }
+.findings p { margin: 0 0 2mm; }
+.findings ul { margin: 0 0 2mm; padding-left: 5mm; }
+.findings li { margin-bottom: 1mm; }
+.findings li::marker { color: var(--accent); }
+.findings strong { font-weight: 600; color: var(--accent); }
+
+/* uncertain */
+table.unsure { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
+table.unsure th { text-align: left; font-weight: 600; font-size: 7.3pt; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+  border-bottom: 1pt solid var(--accent); padding: 1mm 2mm 1mm 0; }
+table.unsure td { padding: 1.1mm 2mm 1.1mm 0; border-bottom: 0.4pt solid #ece3d9; vertical-align: top; }
+table.unsure tr { break-inside: avoid; }
+table.unsure .w { font-family: var(--text-face); font-size: 11pt; white-space: nowrap; }
+table.unsure td:nth-child(2) { font-family: var(--gram-face); white-space: nowrap; }
+table.unsure .s { white-space: nowrap; color: var(--muted); }
+
+/* the word lists: a dictionary in two columns */
+.cols { columns: 2; column-gap: 8mm; column-rule: 0.5pt solid #efe7de; }
+.entry { break-inside: avoid; margin: 0 0 2.4mm; }
+.hd { padding: 0.4mm 0 0.6mm; border-bottom: 0.5pt solid var(--rule); margin-bottom: 0.6mm; break-after: avoid; }
+.hd .stem { font-family: var(--text-face); font-size: 12pt; color: var(--accent); margin-right: 2mm; }
+.hd .meta { font-family: var(--gram-face); font-size: 7.6pt; color: var(--muted); }
+.f { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.1fr) auto; column-gap: 2mm; align-items: baseline; padding: 0.15mm 0 0.15mm 2.5mm; }
+.f .w { font-family: var(--text-face); font-size: 10pt; overflow-wrap: anywhere; }
+.f .g { font-family: var(--gram-face); font-size: 7.6pt; color: #3d342e; }
+.f .s { font-size: 7pt; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; max-width: 18mm; }
+.f .note { grid-column: 1 / -1; margin: 0 0 0.6mm 3mm; font-size: 7.4pt; line-height: 1.4; font-style: italic; color: #5d5049; }
+.q { display: inline-block; margin-left: 1mm; padding: 0 1mm; border-radius: 1.5mm; background: var(--ochre); color: #fff;
+  font: 600 6.5pt var(--prose-face); vertical-align: 1.5pt; line-height: 1.5; }
+
+.omitted { font-family: var(--text-face); font-size: 10.5pt; line-height: 1.9; color: #3d342e; }

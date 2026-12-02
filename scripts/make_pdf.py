@@ -5,6 +5,7 @@
     python3 scripts/make_pdf.py md FILE.md [-o OUT]   # any Markdown file → PDF (default: next to it)
     python3 scripts/make_pdf.py sources               # book/mahabharata_sources.md → book/mahabharata_sources.pdf
     python3 scripts/make_pdf.py joins                 # output/corrections/padaccheda_joins.md → its .pdf
+    python3 scripts/make_pdf.py morphology            # output/morphology/adiparva_words.json → adiparva_morphology.pdf
 
 The PDF is printed by headless Chrome or Chromium. The script looks for one in this order:
 $CHROME, chrome/chromium on PATH, Playwright's Chromium, then Chrome or Edge on Windows (under WSL).
@@ -14,6 +15,7 @@ import argparse
 import datetime
 import glob
 import html as htmllib
+import json
 import re
 import os
 import shutil
@@ -368,6 +370,145 @@ def make_joins(out):
     print(f"Wrote {os.path.relpath(out, ROOT)}")
 
 
+# ---------- the morphology report ----------
+
+MORPH_DIR = os.path.join(ROOT, "output", "morphology")
+MORPH_CSS = os.path.join(ROOT, "book", "theme", "morphology.css")
+SHORT = [("प्रथमपुरुषः", "प्र.पु."), ("मध्यमपुरुषः", "म.पु."), ("उत्तमपुरुषः", "उ.पु."), ("एकवचनम्", "एक."),
+         ("द्विवचनम्", "द्वि."), ("बहुवचनम्", "बहु."), ("परस्मैपदम्", "पर."), ("आत्मनेपदम्", "आत्मने.")]
+
+
+def short(text):
+    for a, b in SHORT:
+        text = text.replace(a, b)
+    return text
+
+
+def bars(counter, total):
+    """A small table of counts with a bar for each."""
+    rows = "".join(f'<tr><td class="k">{htmllib.escape(k)}</td><td class="n">{v}</td>'
+                   f'<td class="bar"><span style="width:{100 * v / max(counter.values()):.1f}%"></span></td></tr>'
+                   for k, v in counter.most_common())
+    return f'<table class="bars">{rows}</table>'
+
+
+def morphology_html(data, findings_md):
+    import collections
+    esc = htmllib.escape
+    words = data["words"]
+    nouns = [w for w in words if w["kind"] == "noun"]
+    verbs = [w for w in words if w["kind"] != "noun"]
+    unsure = [w for w in words if not w.get("certain", True)]
+    sents = lambda w: ", ".join(str(n) for n in w["sentences"])
+    note = lambda w: f'<span class="note">{esc(w["note"])}</span>' if w.get("note") else ""
+    flag = lambda w: '<span class="q" title="uncertain">?</span>' if not w.get("certain", True) else ""
+
+    # overview
+    def tally(items, key, strip_adj=False):
+        c = collections.Counter()
+        for w in items:
+            v = w.get(key) or "?"
+            v = re.sub(r"\s*\(विशेषणम्\)", "", v) if strip_adj else v
+            c["—" if v in ("-", "") else v] += 1
+        return c
+    finite = [w for w in verbs if w["kind"] == "verb"]
+    overview = (
+        '<div class="stats">'
+        f'<div><span class="big">{len(words):,}</span><span class="cap">distinct forms analysed</span></div>'
+        f'<div><span class="big">{len(nouns):,}</span><span class="cap">nouns, adjectives, compounds</span></div>'
+        f'<div><span class="big">{len(finite)}</span><span class="cap">finite verbs</span></div>'
+        f'<div><span class="big">{len(verbs) - len(finite)}</span><span class="cap">indeclinable kṛdantas</span></div>'
+        f'<div><span class="big">{len(unsure)}</span><span class="cap">not fully certain</span></div></div>'
+        '<div class="grid3">'
+        f'<div><h3 class="t">लिङ्गम् · gender</h3>{bars(tally(nouns, "gender", True), len(nouns))}'
+        f'<h3 class="t">गणः · verb class</h3>{bars(tally(verbs, "gana"), len(verbs))}</div>'
+        f'<div><h3 class="t">अन्तः · stem ending</h3>{bars(tally(nouns, "ending"), len(nouns))}</div>'
+        f'<div><h3 class="t">लकारः / प्रत्ययः</h3>{bars(tally(verbs, "lakara"), len(verbs))}</div></div>')
+
+    findings = subprocess.run(["pandoc", "-f", "markdown", "-t", "html", "--wrap=none"], input=findings_md,
+                              capture_output=True, text=True, check=True).stdout
+    findings = re.sub(r"<h1[^>]*>.*?</h1>", "", findings, flags=re.S)
+    findings = findings.replace("<h2", "<h3 class=\"fh\"").replace("</h2>", "</h3>")
+
+    # uncertain
+    unsure_rows = "".join(f'<tr><td class="w">{esc(w["form"])}</td><td>{esc(w.get("pratipadika") or w.get("dhatu") or "")}</td>'
+                          f'<td class="s">{sents(w)}</td><td class="nt">{esc(w.get("note", ""))}</td></tr>' for w in unsure)
+
+    # nouns, grouped by prātipadika
+    groups = collections.OrderedDict()
+    for w in sorted(nouns, key=lambda w: (w["pratipadika"], w["form"])):
+        groups.setdefault(w["pratipadika"], []).append(w)
+    noun_html = []
+    for stem, ws in groups.items():
+        g = ws[0]
+        genders = sorted({w["gender"] for w in ws})
+        head_meta = " · ".join(x for x in ["; ".join(genders), g.get("ending", ""), g.get("derivation", "")] if x and x != "-")
+        forms = "".join(f'<div class="f"><span class="w">{esc(w["form"])}{flag(w)}</span><span class="g">{esc(short(w.get("vibhakti_vacana", "")))}</span>'
+                        f'<span class="s">{sents(w)}</span>{note(w)}</div>' for w in ws)
+        noun_html.append(f'<div class="entry"><div class="hd"><span class="stem">{esc(stem)}</span>'
+                         f'<span class="meta">{esc(head_meta)}</span></div>{forms}</div>')
+
+    # verbs, grouped by dhātu
+    vgroups = collections.OrderedDict()
+    for w in sorted(verbs, key=lambda w: (w.get("dhatu") or "?", w.get("upasarga", ""), w["form"])):
+        vgroups.setdefault(w.get("dhatu") or "?", []).append(w)
+    verb_html = []
+    for dh, ws in vgroups.items():
+        ganas = sorted({w.get("gana", "") for w in ws if w.get("gana")})
+        own = sorted({m.group(1) for w in ws if (m := re.search(r"धातुः\s*([^)]+)\)", w.get("pada", "")))})
+        head_meta = " · ".join(x for x in ["; ".join(ganas), "; ".join(own)] if x)
+        rows = []
+        for w in ws:
+            bits = [w.get("upasarga") and f'{w["upasarga"]}+', w.get("derived_stem"), w.get("lakara"),
+                    short(w.get("purusha_vacana", "")), short(re.sub(r"\s*\(धातुः[^)]*\)", "", w.get("pada", ""))), w.get("prayoga")]
+            gram = " · ".join(esc(b) for b in bits if b and b != "-")
+            other = f'<span class="note">{esc(w["other"])}</span>' if w.get("other") and w["other"] not in ("अनिट्", "सेट्") else ""
+            rows.append(f'<div class="f"><span class="w">{esc(w["form"])}{flag(w)}</span><span class="g">{gram}</span>'
+                        f'<span class="s">{sents(w)}</span>{other}{note(w)}</div>')
+        verb_html.append(f'<div class="entry"><div class="hd"><span class="stem">{esc(dh)}</span>'
+                         f'<span class="meta">{esc(head_meta)}</span></div>{"".join(rows)}</div>')
+
+    omitted = " · ".join(esc(w) for w in data.get("omitted_trivial", []))
+    css = open(MORPH_CSS, encoding="utf-8").read()
+    body = f"""
+<header class="title-block"><p class="kicker">Lakshmana Suri’s Bhārata Saṅgraha · Ādiparva</p>
+<h1>पदविश्लेषणम्</h1><p class="sub">Morphology of the words of the Ādiparva</p>
+<p class="intro">Every non-trivial word of sentences 3–242, analysed from the padaccheda: for nouns the prātipadika, gender
+and stem ending; for verbs the dhātu, gaṇa, lakāra and pada. Each distinct form appears once, with the sentences it
+occurs in (numbered as in <code>build_book.py --sentences</code>). A <span class="q">?</span> marks an analysis that is
+not fully certain; the note says why. Made by the <code>sanskrit-morphology</code> agent, {datetime.date.today():%d %B %Y};
+it awaits a scholar’s review.</p></header>
+<h2>Overview</h2>{overview}
+<h2 class="newpage">Findings in the text</h2><div class="findings">{findings}</div>
+<h2 class="newpage">Not fully certain <span class="count">{len(unsure)}</span></h2>
+<table class="unsure"><thead><tr><th>Form</th><th>Stem / dhātu</th><th>Sent.</th><th>Why</th></tr></thead><tbody>{unsure_rows}</tbody></table>
+<h2 class="newpage">नामपदानि <span class="en">nouns, adjectives, compounds</span><span class="count">{len(nouns):,} forms · {len(groups):,} stems</span></h2>
+<p class="key">Head: <b>prātipadika</b> · gender · stem ending · derivation. Below: form · vibhakti and vacana · sentences.</p>
+<div class="cols">{"".join(noun_html)}</div>
+<h2 class="newpage">क्रियापदानि <span class="en">verbs and indeclinable kṛdantas</span><span class="count">{len(verbs)} forms · {len(vgroups)} dhātus</span></h2>
+<p class="key">Head: <b>dhātu</b> · gaṇa · the dhātu’s own pada. Below: form · upasarga · lakāra or pratyaya · puruṣa, vacana · pada of the form · prayoga · sentences.</p>
+<div class="cols">{"".join(verb_html)}</div>
+<h2 class="newpage">Left out as trivial <span class="count">{len(data.get("omitted_trivial", []))}</span></h2>
+<p class="key">Pronouns, common indeclinables and small numbers.</p><p class="omitted">{omitted}</p>
+"""
+    return (f'<!doctype html><html lang="sa"><head><meta charset="utf-8"><title>पदविश्लेषणम् — Ādiparva</title>'
+            f"<style>{css}</style></head><body>{body}</body></html>")
+
+
+def make_morphology(out):
+    out = out or os.path.join(MORPH_DIR, "adiparva_morphology.pdf")
+    data = json.load(open(os.path.join(MORPH_DIR, "adiparva_words.json"), encoding="utf-8"))
+    findings_path = os.path.join(MORPH_DIR, "findings.md")
+    findings = open(findings_path, encoding="utf-8").read() if os.path.exists(findings_path) else ""
+    with tempfile.TemporaryDirectory() as tmp:
+        page = os.path.join(tmp, "morphology.html")
+        open(page, "w", encoding="utf-8").write(morphology_html(data, findings))
+        printing = os.path.join(os.path.dirname(out), "printing.tmp.pdf")
+        print_pdf(page, printing, quiet=True)
+        os.replace(printing, out)
+    print(f"Wrote {os.path.relpath(out, ROOT)}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="what", required=True)
@@ -380,9 +521,11 @@ def main():
     src.add_argument("-o", "--out", help="PDF path (default: book/mahabharata_sources.pdf)")
     j = sub.add_parser("joins", help="print output/corrections/padaccheda_joins.md in its own theme")
     j.add_argument("-o", "--out", help="PDF path (default: output/corrections/padaccheda_joins.pdf)")
+    mo = sub.add_parser("morphology", help="print the word analysis in output/morphology/ as a report")
+    mo.add_argument("-o", "--out", help="PDF path (default: output/morphology/adiparva_morphology.pdf)")
     a = ap.parse_args()
     {"book": lambda: make_book(a.out), "md": lambda: make_md(a.file, a.out), "sources": lambda: make_sources(a.out),
-     "joins": lambda: make_joins(a.out)}[a.what]()
+     "joins": lambda: make_joins(a.out), "morphology": lambda: make_morphology(a.out)}[a.what]()
 
 
 if __name__ == "__main__":

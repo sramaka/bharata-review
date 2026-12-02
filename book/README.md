@@ -26,6 +26,7 @@ python3 scripts/make_pdf.py book                    # rebuild from the latest co
 python3 scripts/make_pdf.py md path/to/file.md      # any Markdown file → PDF beside it
 python3 scripts/make_pdf.py sources                 # mahabharata_sources.md → mahabharata_sources.pdf, in theme/sources.css
 python3 scripts/make_pdf.py joins                   # output/corrections/padaccheda_joins.md → .pdf beside it, in theme/joins.css
+python3 scripts/make_pdf.py morphology              # output/morphology/adiparva_words.json + findings.md → adiparva_morphology.pdf, in theme/morphology.css
 ```
 
 The script prints with headless Chrome, Chromium or Edge. It finds one on Linux or, under WSL, on Windows, and `CHROME=/path/to/browser` picks one explicitly. Fonts come from Google Fonts, so it needs internet access. It also trims the empty end of a padaccheda band that breaks across a page (Chrome stretches a broken box to the foot of the page), so use it rather than printing the HTML by hand. The book PDF includes the class notes, which are kept local.
